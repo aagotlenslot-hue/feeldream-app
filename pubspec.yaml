@@ -1,0 +1,23 @@
+name: feeldream_app
+description: FeelDream - Platform Kustomisasi Ucapan Digital (Flutter shell + backend Node.js).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.9.0
+  webview_flutter_android: ^3.16.9
+  url_launcher: ^6.3.0
+  file_picker: ^13.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

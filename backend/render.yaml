@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: feeldream-backend
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node src/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OWNER_CONTACT
+        sync: false
+      - key: OWNER_PHONE
+        sync: false
+      - key: OWNER_INITIAL_PASSWORD
+        sync: false
+      - key: FONNTE_TOKEN
+        sync: false
+      - key: DANA_NUMBER
+        sync: false
+      - key: DANA_OWNER_NAME
+        sync: false
+      - key: PREMIUM_PRICE
+        value: "5000"
+      - key: PREMIUM_DURATION_DAYS
+        value: "60"

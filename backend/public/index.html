@@ -1,0 +1,2801 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
+  <title>al_code</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #07060a;
+      --bg2: #0d0a12;
+      --gold: #d9b25c;
+      --gold-light: #f4e1ab;
+      --cream: #f3ecdd;
+      --card: rgba(24, 19, 14, .90);
+      --line: rgba(217, 178, 92, .35);
+      --sans: 'Poppins', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--sans);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    nav.main-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(13, 10, 18, 0.95);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ff7eb3;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      flex-shrink: 0;
+      /* tombol login/akun tidak boleh memaksa marquee menyusut sampai hilang */
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    #navAccount {
+      flex-shrink: 0;
+    }
+
+    /* ===== TULISAN BERJALAN (MARQUEE) DI NAVBAR ===== */
+    .nav-ticker-wrap {
+      flex: 1 1 auto;
+      min-width: 220px;
+      /* jaga lebar minimum agar tidak tergencet info akun saat sudah login */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      overflow: hidden;
+      margin: 0 20px;
+    }
+
+    .nav-ticker {
+      white-space: nowrap;
+      overflow: hidden;
+      width: 100%;
+      max-width: 520px;
+      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    }
+
+    .nav-ticker span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerScroll 22s linear infinite;
+      color: var(--gold-light);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    /* Teks mulai dari KANAN lalu bergulir ke kiri, berulang terus */
+    @keyframes tickerScroll {
+      0% {
+        transform: translateX(0);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    #navClock {
+      font-size: 11px;
+      color: #a09cb0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .05em;
+    }
+
+    /* Saat layar kecil (HP), marquee disembunyikan agar navbar tidak sesak */
+    @media (max-width: 720px) {
+      .nav-ticker-wrap {
+        display: none;
+      }
+    }
+
+    /* ===== RESPONSIF UNTUK HP / LAYAR KECIL =====
+       Semua penyesuaian hanya aktif di layar <= 768px supaya
+       tampilan laptop tetap sama seperti sebelumnya. */
+    @media (max-width: 768px) {
+
+      /* Navbar: boleh membungkus ke baris baru, lebih ringkas */
+      nav.main-nav {
+        flex-wrap: wrap;
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      /* Logo memenuhi 1 baris sendiri, tombol masuk/mulai turun ke baris kedua */
+      .logo {
+        font-size: 17px;
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Tombol Masuk / Mulai Gratis: 2 tombol berdampingan rapi */
+      #navLinks {
+        width: 100%;
+        justify-content: center;
+      }
+
+      #navLinks .btn {
+        flex: 1;
+        text-align: center;
+      }
+
+      .nav-links {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+
+      /* Info akun di navbar jadi satu baris ringkas */
+      #navAccount {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      #navAccount>div {
+        text-align: left !important;
+      }
+
+      #navAccInfo {
+        font-size: 10px !important;
+      }
+
+      /* Konten halaman: padding lebih kecil, lebar penuh */
+      .platform-view {
+        padding: 24px 14px;
+      }
+
+      /* Banner dashboard: ditumpuk vertikal, tombol melebar penuh */
+      .welcome-banner {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .welcome-banner .btn {
+        width: 100%;
+      }
+
+      /* Grid template: 1 kolom di HP agar kartu tidak sempit
+         (!important karena rule dasar .grid-templates ditulis SETELAH blok
+         media query ini, sehingga tanpa !important dasar selalu menang) */
+      .grid-templates {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Info cards di landing */
+      .info-section {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Baris admin (daftar akun/pembayaran) ditumpuk rapi */
+      .admin-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+      }
+
+      .admin-row>div {
+        min-width: 0 !important;
+        width: 100%;
+      }
+
+      .admin-row .btn {
+        flex: 1;
+      }
+
+      /* Modal pembayaran tidak menempel ke tepi layar */
+      .modal-overlay {
+        padding: 14px;
+      }
+
+      .modal-box {
+        padding: 20px;
+      }
+
+      /* Panel owner & editor: padding lebih kecil */
+      #adminPanelSection,
+      #ownerUsersPanel {
+        padding: 14px !important;
+      }
+
+      #editorView>div {
+        padding: 18px !important;
+      }
+
+      /* Hero landing sedikit lebih kecil */
+      .hero {
+        padding: 24px 4px 12px;
+      }
+
+      .hero h1 {
+        font-size: clamp(26px, 8vw, 36px);
+      }
+
+      .hero .btn {
+        width: 100%;
+      }
+
+      .hero>div {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+
+      .hero>div .btn {
+        width: 100%;
+      }
+
+      .section-title h3 {
+        font-size: 16px;
+      }
+
+      /* ===== TAMBAHAN PENYESUAIAN MOBILE ===== */
+
+      .hero>div {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+
+      .hero>div .btn {
+        width: 100%;
+      }
+
+      /* Info Akun: grid perbandingan FREE vs PREMIUM jadi 1 kolom
+         (grid ini dibuat lewat inline style, jadi wajib !important) */
+      #accountInfo>div[style*="grid"] {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Editor: panel link share & input link melebar penuh */
+      #editorView input[readonly],
+      #customSlugInput {
+        min-width: 0 !important;
+        width: 100% !important;
+        flex: 1 1 100% !important;
+      }
+
+      /* Video dashboard: tinggi maksimal lebih pendek di HP */
+      #dashboardVideo {
+        max-height: 230px !important;
+      }
+
+      /* Tombol-tombol dalam baris flex (video, editor, dsb) melebar penuh */
+      #editorView>div>div[style*="display: flex"] .btn,
+      #dashboardVideoSection+div[style*="display:flex"] .btn,
+      div[style*="display:flex"]>.btn,
+      div[style*="display: flex"]>.btn {
+        flex: 1 1 100%;
+      }
+
+      /* Kecuali tombol kecil dalam kartu template & baris admin */
+      .card-actions .btn {
+        flex: initial;
+      }
+
+      .card-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      /* Modal DANA: isi lebih lega & nomor nominal tidak overflow */
+      .dana-number {
+        font-size: 18px;
+        word-break: break-all;
+      }
+
+      .modal-box {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      /* Auth container: nempel penuh di HP tanpa padding berlebih */
+      .auth-container {
+        padding: 22px 18px;
+      }
+
+      /* Input OTP tetap besar & mudah diketik */
+      #inputRegOtp,
+      #inputWaOtp {
+        font-size: 24px !important;
+        letter-spacing: 8px !important;
+      }
+
+      /* Navbar account: info nama + tombol menyusut rapi */
+      #navAccount .btn {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+
+      /* Tabel-ish daftar owner: teks tidak overflow */
+      #ownerUsersList,
+      #adminPendingList {
+        word-break: break-word;
+      }
+
+      /* Notifikasi alert-ish & teks panjang tidak melebihi layar */
+      body,
+      .platform-view {
+        overflow-x: hidden;
+      }
+
+      img,
+      video,
+      iframe {
+        max-width: 100%;
+      }
+    }
+
+    /* Layar SANGAT kecil (<=380px): perkecil lagi sedikit */
+    @media (max-width: 380px) {
+      .logo {
+        font-size: 15px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .card-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+    }
+
+    /* ===== ANIMASI UNTUK SEMUA TOMBOL ===== */
+    /* Efek kilau (shine) menyapu tombol saat di-hover */
+    .btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, .45), transparent);
+      transform: skewX(-25deg);
+      transition: left .5s;
+    }
+
+    .btn:hover::after {
+      left: 130%;
+    }
+
+    /* Tombol utama berdenyut lembut agar mata tertarik */
+    .btn-primary {
+      animation: pulsePrimary 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulsePrimary {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(217, 101, 112, .45);
+      }
+
+      50% {
+        box-shadow: 0 0 14px 3px rgba(217, 101, 112, .35);
+      }
+    }
+
+    /* Tombol WhatsApp & DANA menyala sesuai warna aslinya saat hover */
+    .btn-wa:hover {
+      box-shadow: 0 0 16px rgba(37, 211, 102, .6);
+    }
+
+    .btn-dana:hover {
+      box-shadow: 0 0 16px rgba(17, 142, 234, .6);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 0 14px rgba(217, 83, 79, .55);
+    }
+
+    .btn-outline:hover {
+      background: rgba(217, 178, 92, .12);
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #d96570, #c84b63);
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+    }
+
+    .btn-danger {
+      background: #d9534f;
+      color: white;
+    }
+
+    .btn-wa {
+      background: #25d366;
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn-dana {
+      background: #118eea;
+      color: white;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .platform-view {
+      display: none;
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 10;
+    }
+
+    .platform-view.active {
+      display: block;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 40px 20px 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 54px);
+      margin-bottom: 20px;
+      color: #fff;
+    }
+
+    .hero h1 span {
+      color: #ff7eb3;
+    }
+
+    .hero p {
+      color: #a09cb0;
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+
+    .info-section {
+      max-width: 800px;
+      margin: 30px auto 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      text-align: left;
+    }
+
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    .info-card h3 {
+      color: var(--gold-light);
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      color: #b8b3c9;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .auth-container {
+      max-width: 420px;
+      margin: 20px auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 30px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .auth-container h2 {
+      margin-bottom: 20px;
+      color: var(--gold-light);
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: var(--gold);
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      background: #1a1528;
+      border: 1px solid var(--line);
+      color: #fff;
+      outline: none;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      height: 110px;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: #ff7eb3;
+    }
+
+    .full-width {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .form-msg {
+      font-size: 12px;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .form-msg.err {
+      color: #ff8080;
+    }
+
+    .form-msg.ok {
+      color: #8de08d;
+    }
+
+    /* Banner selamat datang di dashboard — gradien lembut agar terlihat premium */
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(255, 126, 179, .12), rgba(118, 75, 162, .12)), var(--card);
+      border: 1px solid var(--line);
+      padding: 28px;
+      border-radius: 18px;
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      box-shadow: 0 8px 32px rgba(255, 126, 179, .08);
+    }
+
+    /* Judul seksi dengan garis aksen di kiri */
+    .section-title h3 {
+      padding-left: 14px;
+      border-left: 4px solid #ff7eb3;
+      letter-spacing: .02em;
+    }
+
+    /* Badge status akun di banner dashboard */
+    .badge-premium {
+      background: linear-gradient(135deg, #ffd700, #ff8c00);
+      color: #000;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .badge-free {
+      background: #444;
+      color: #ccc;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .badge-owner {
+      background: linear-gradient(135deg, #ff7eb3, #764ba2);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .section-title {
+      margin: 25px 0 15px;
+      color: var(--gold-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .grid-templates {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    /* Kartu template — efek naik + glow saat di-hover supaya terasa hidup */
+    .template-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 12px;
+      position: relative;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+
+    .template-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(255, 126, 179, .6);
+      box-shadow: 0 10px 28px rgba(255, 126, 179, .15);
+    }
+
+    .template-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .template-card h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .template-card p {
+      font-size: 11px;
+      color: #aaa;
+      margin-bottom: 12px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 999999;
+    }
+
+    .modal-box {
+      background: #130f1d;
+      border: 1px solid var(--gold);
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .dana-number {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin: 10px 0;
+      background: rgba(217, 178, 92, 0.1);
+      padding: 12px;
+      border-radius: 6px;
+      letter-spacing: 1px;
+    }
+
+    #template-viewer-container {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90000;
+      background: var(--bg);
+      overflow-y: auto;
+    }
+
+    #template-viewer-container.active {
+      display: block;
+    }
+
+    #returnToolbar {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 99999;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(30px);
+      transition: .5s;
+    }
+
+    #returnToolbar.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #btnKembali {
+      border: 1px solid var(--gold);
+      background: rgba(15, 12, 10, .96);
+      color: var(--gold-light);
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1a1528;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .proof-thumb {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR UTAMA -->
+  <nav class="main-nav" id="platformNav">
+    <div class="logo" onclick="switchView('landing')">🤖ALDOtanjung</div>
+
+    <!-- TULISAN BERJALAN + JAM & TANGGAL OTOMATIS (di sebelah logo) -->
+    <div class="nav-ticker-wrap">
+      <div class="nav-ticker"><span>✨ Sistem Web Aldo Tanjung — silahkan menikmati, selamat mencoba ya!
+          🚀&nbsp;&nbsp;&nbsp;&nbsp;Terima kasih sudah berkunjung 💝&nbsp;&nbsp;&nbsp;&nbsp;Upgrade Premium mulai Rp
+          5.000/ Rp 1.000 ✨</span></div>
+      <div id="navClock">--</div>
+    </div>
+
+    <div class="nav-links" id="navLinks">
+      <button class="btn btn-outline" onclick="switchView('login')">Masuk</button>
+      <button class="btn btn-primary" onclick="switchView('register')">Mulai Gratis</button>
+    </div>
+    <div class="nav-links" id="navAccount" style="display:none;">
+      <div style="text-align:right; line-height:1.3;">
+        <div style="font-size:13px; font-weight:600; color:var(--gold-light);" id="navAccName">-</div>
+        <div style="font-size:11px; color:#a09cb0;" id="navAccInfo">-</div>
+      </div>
+      <button class="btn btn-outline" onclick="switchView('dashboard')">🏠 Home</button>
+      <button class="btn btn-outline" onclick="openAccountInfo()">📊 Dashboard Info</button>
+      <button class="btn btn-danger" onclick="logout()">Keluar</button>
+    </div>
+  </nav>
+
+  <!-- 1. LANDING PAGE -->
+  <section id="landing" class="platform-view active">
+    <div class="hero">
+      <h1>Selamat datang di Sistem website Aldo Tanjung.Ungkapkan kata kata <span>Lewat Halaman Ucapan Digital</span></h1>
+      <p>Buat dan kustomisasi halaman ucapan digital interaktif yang berkesan untuk orang tersayang.</p>
+      <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="switchView('register')">Mulai Gratis Sekarang →</button>
+        <button class="btn btn-outline" onclick="switchView('login')">Sudah Punya Akun? Masuk</button>
+      </div>
+      <div style="max-width:460px; margin:24px auto 0; background:rgba(24,19,14,0.88); border:1px solid var(--line); padding:14px; border-radius:12px;">
+        <div style="font-size:12px; color:var(--gold-light); margin-bottom:8px; font-weight:600;">🔗 Punya Link Ucapan (misal: html://Buatkamu)?</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="landingOpenLinkInput" placeholder="Ketik html://Buatkamu atau Buatkamu"
+            style="flex:1; min-width:160px; background:#110e19; color:#fff; border:1px solid rgba(255,255,255,0.16); padding:9px 12px; border-radius:8px; font-size:13px;">
+          <button class="btn btn-primary" style="padding:9px 16px; font-size:13px;" onclick="openLinkFromInput('landingOpenLinkInput')">Buka 🔗</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-section">
+      <div class="info-card">
+        <h3>✨ Ucapan Interaktif</h3>
+        <p>Berikan kejutan unik berupa animasi, musik latar romantis, dan teks interaktif yang menyentuh hati.</p>
+      </div>
+      <div class="info-card">
+        <h3>🔗 Bagikan Mudah</h3>
+        <p>Hasilkan tautan unik personal untuk dikirimkan langsung via WhatsApp ke orang tersayang.</p>
+      </div>
+      <div class="info-card">
+        <h3>👑 Akses Premium 60 Hari</h3>
+        <p>Nikmati akses pembuatan kustomisasi tak terbatas selama 60 hari penuh hanya dengan Rp 5.000.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. REGISTER PAGE -->
+  <section id="register" class="platform-view">
+    <div class="auth-container">
+      <h2>Buat Akun Baru</h2>
+      <div id="registerStep1">
+        <div class="form-group"><label>Nama Lengkap</label><input type="text" id="regName" placeholder="Nama Anda"></div>
+        <div class="form-group"><label>No WhatsApp / Email</label><input type="text"
+            id="regContact" placeholder="081234567890 atau emailkamu@gmail.com">
+          <p style="font-size:11px;color:#999;margin:6px 0 0;">Isi nomor Hp/email untuk verifikasi .</p>
+        </div>
+        <div class="form-group"><label>Kata Sandi (Minimal 6 Karakter)</label><input type="password" id="regPass"
+            placeholder="••••••••"></div>
+        <button class="btn btn-primary full-width" id="btnRegisterSend" onclick="handleRegister()">📩 Daftar & Kirim
+          Kode OTP</button>
+      </div>
+      <div id="registerStep2" style="display:none;">
+        <h2 id="regOtpTitle">Masukkan Kode OTP</h2>
+        <p id="regOtpHint" style="font-size:12px;color:#aaa;margin-bottom:12px;"></p>
+        <div class="form-group"><label>Masukkan 6 Digit Kode OTP</label><input type="text" id="inputRegOtp"
+            placeholder="123456" maxlength="6" style="text-align:center; font-size: 22px; letter-spacing: 6px;"></div>
+        <button class="btn btn-primary full-width" id="btnRegisterVerify" onclick="verifyRegisterOtp()">✔ Konfirmasi &
+          Buat Akun</button>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-outline full-width" style="margin-top:0; flex:1;" onclick="backToRegisterStep1()">←
+            Ubah Data</button>
+          <button class="btn btn-wa full-width" style="margin-top:0; flex:1;" id="btnRegisterResend"
+            onclick="resendRegisterOtp()">📩 Kirim Ulang</button>
+        </div>
+      </div>
+      <button class="btn btn-outline full-width" style="margin-top: 10px;" onclick="switchView('landing')">←
+        Kembali</button>
+      <p id="registerMsg" class="form-msg"></p>
+      <p style="text-align: center; margin-top: 5px; font-size: 13px; color: #aaa;">Sudah punya akun? <a href="#"
+          onclick="switchView('login')" style="color:var(--gold)">Masuk</a></p>
+    </div>
+  </section>
+
+  <!-- 3. LOGIN PAGE -->
+  <section id="login" class="platform-view">
+    <div class="auth-container">
+      <h2>Masuk ke Akun</h2>
+      <div class="form-group"><label>No HP / Email Terdaftar</label><input type="text" id="logContact"
+          placeholder="0812xxxxxxx"></div>
+      <div class="form-group"><label>Kata Sandi</label><input type="password" id="logPass" placeholder="••••••••"></div>
+      <button class="btn btn-primary full-width" onclick="handleLogin()">Masuk →</button>
+      <button class="btn btn-outline full-width" style="margin-top: 10px;" onclick="switchView('landing')">←
+        Kembali</button>
+      <p id="loginMsg" class="form-msg"></p>
+      <div style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 12px;">
+        <a href="#" onclick="switchView('forgotStep1')" style="color:var(--gold);">Lupa Kata Sandi? (OTP via WA)</a>
+        <a href="#" onclick="switchView('register')" style="color:#ff7eb3;">Daftar Akun Baru</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3.1. LUPA PASSWORD - STEP 1 -->
+  <section id="forgotStep1" class="platform-view">
+    <div class="auth-container">
+      <h2>Reset Password via WhatsApp</h2>
+      <p style="font-size: 13px; color: #aaa; margin-bottom: 15px; text-align:center;">Masukkan nomor WhatsApp / Email
+        terdaftar Anda. Kode OTP asli akan dikirim ke WhatsApp Anda melalui sistem (bukan simulasi).</p>
+      <div class="form-group"><label>No WhatsApp / Email Terdaftar</label><input type="text" id="forgotWaNumber"
+          placeholder="0812xxxxxxx"></div>
+      <button class="btn btn-wa full-width" id="btnSendOtp" onclick="sendWhatsappOtpReal()">📩 Kirim Kode OTP ke
+        WhatsApp</button>
+      <button class="btn btn-outline full-width" style="margin-top: 10px;" onclick="switchView('login')">← Batal &
+        Kembali Masuk</button>
+      <p id="forgot1Msg" class="form-msg"></p>
+    </div>
+  </section>
+
+  <!-- 3.2. LUPA PASSWORD - STEP 2 -->
+  <section id="forgotStep2" class="platform-view">
+    <div class="auth-container">
+      <h2>Masukkan Kode OTP WhatsApp</h2>
+      <div class="form-group"><label>Masukkan 6 Digit Kode OTP</label><input type="text" id="inputWaOtp"
+          placeholder="123456" maxlength="6" style="text-align:center; font-size: 22px; letter-spacing: 6px;"></div>
+      <button class="btn btn-primary full-width" onclick="verifyWaOtpCode()">✔ Konfirmasi Kode OTP</button>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-outline full-width" style="margin-top:0; flex:1;" onclick="backToForgotStep1()">← Kembali
+          ke Halaman Login</button>
+        <button class="btn btn-wa full-width" style="margin-top:0; flex:1;" id="btnResendOtp"
+          onclick="resendWhatsappOtp()">📩 Kirim Ulang Kode OTP</button>
+      </div>
+      <p id="forgot2Msg" class="form-msg"></p>
+    </div>
+  </section>
+
+  <!-- 3.3. LUPA PASSWORD - STEP 3 -->
+  <section id="forgotStep3" class="platform-view">
+    <div class="auth-container">
+      <h2>Buat Kata Sandi Baru</h2>
+      <div class="form-group"><label>Kata Sandi Baru (Min 6 Karakter)</label><input type="password"
+          id="newPasswordInput" placeholder="••••••••"></div>
+      <button class="btn btn-primary full-width" onclick="saveNewPasswordReal()">Simpan Sandi Baru & Masuk</button>
+      <p id="forgot3Msg" class="form-msg"></p>
+    </div>
+  </section>
+
+  <!-- 4. DASHBOARD UTAMA -->
+  <section id="dashboard" class="platform-view">
+    <div class="welcome-banner">
+      <div>
+        <h2 id="userGreeting" style="color: #fff; margin-bottom: 5px;">Selamat datang kembali!</h2>
+        <div id="userStatusContainer"><span id="userStatusBadge" class="badge-free">FREE ACCOUNT</span></div>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="btnUpgradeMenu" class="btn btn-primary" onclick="openDanaModal()">✨ Upgrade Premium (<span
+            id="upgradePriceLabel">Rp 5.000 / 60 Hari</span>)</button>
+        <button class="btn btn-outline" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <!-- INFO MANFAAT PREMIUM vs FREE: tampil setiap kali user buka dashboard (Beranda) -->
+    <div id="benefitsInfoSection" style="margin-bottom: 30px;">
+      <div class="section-title">
+        <h3>📊 Perbandingan Akun Free vs Premium</h3>
+      </div>
+      <div class="info-section" style="margin: 0 auto 10px;">
+        <div class="info-card" style="border-color: rgba(255,255,255,.15);">
+          <h3 style="color:#ccc;">🆓 Akun FREE — Bisa:</h3>
+          <p style="line-height:1.9;">
+            ✅ Melihat & mencoba semua template publik<br>
+            ✅ Mendaftar & login gratis<br>
+            ❌ Tidak bisa mengedit isi template<br>
+            ❌ Tidak bisa menyimpan kustomisasi<br>
+            ❌ Tidak bisa membuat link bagikan pribadi
+          </p>
+        </div>
+        <div class="info-card" style="border-color: var(--gold);">
+          <h3 style="color:var(--gold-light);">✨ Akun PREMIUM — Semua Terbuka:</h3>
+          <p style="line-height:1.9;">
+            ✅ Semua fitur Free<br>
+            ✅ Edit penuh isi template (teks, gambar, dll)<br>
+            ✅ Simpan kustomisasi tanpa batas<br>
+            ✅ Buat link bagikan unik dengan nama sendiri<br>
+            ✅ Bagikan langsung via WhatsApp<br>
+            🎁 Aktif <span id="benefitDurationLabel">60 hari</span> penuh
+          </p>
+        </div>
+      </div>
+      <div id="benefitsCtaBox" style="text-align:center; margin-top:15px;"></div>
+    </div>
+
+    <!-- VIDEO DASHBOARD: Owner tinggal taruh file .mp4 di server/public/videos -->
+    <div id="dashboardVideoSection"
+      style="background: var(--card); border: 1px solid var(--line); padding: 20px; border-radius: 16px; margin-bottom: 30px;">
+      <h3 style="color: var(--gold-light); margin-bottom: 5px;">🎬 JJ dulu kan hahah</h3>
+      <p style="font-size: 12px; color: #a09cb0; margin-bottom: 12px;">Video diputar otomatis. Gunakan tombol di bawah
+        untuk pause/putar dan ganti video.</p>
+      <video id="dashboardVideo"
+        style="width: 100%; max-height: 420px; border-radius: 12px; background: #000; display: block;" playsinline
+        autoplay muted loop></video>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap: wrap;">
+        <button class="btn btn-outline" id="btnVideoToggle" onclick="toggleDashboardVideo()">⏸ Jeda Video</button>
+        <button class="btn btn-outline" id="btnVideoMute" onclick="toggleVideoSound()">🔇 Nyalakan Suara</button>
+        <button class="btn btn-outline" id="btnVideoNext" onclick="nextDashboardVideo()">⏭ Video Berikutnya</button>
+      </div>
+      <p id="videoNowPlaying" style="font-size: 11px; color: var(--gold); margin-top: 8px;"></p>
+    </div>
+
+    <!-- PANEL OWNER -->
+    <div id="adminPanelSection"
+      style="display: none; background: rgba(255,126,179,0.08); border: 1px dashed #ff7eb3; padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+      <h3 style="color: #ff7eb3; margin-bottom: 10px;">👑 Panel Owner: Konfirmasi Pembayaran</h3>
+      <p style="font-size: 12px; color: #ccc; margin-bottom: 15px;">Cek mutasi DANA Anda, cocokkan kode unik di bawah,
+        lalu klik Setujui untuk mengaktifkan Premium user.</p>
+      <div id="adminPendingList">
+        <p style="color:#888; font-size:13px;">Memuat...</p>
+      </div>
+
+      <h3 style="color: #ff7eb3; margin: 25px 0 10px;">📂 Upload / Kelola Template Publik</h3>
+      <div class="form-group">
+        <label>📂 Upload File HTML Kustom (.html)</label>
+        <input type="file" id="uploadHtmlFile" accept=".html,.htm,text/html" onchange="handleFileHtmlUpload(event)"
+          style="padding: 8px; background: #1a1528;">
+        <p id="uploadHtmlStatus" style="font-size:11px; color:#8de08d; margin-top:6px;"></p>
+      </div>
+      <div class="form-group"><label>Judul / Nama Template</label><input type="text" id="adminNewTplTitle"
+          placeholder="misal: template-galaksi.html"></div>
+      <div class="form-group"><label>URL Gambar Thumbnail Preview</label><input type="text" id="adminNewTplImg"
+          placeholder="https://.../thumbnail.gif"></div>
+      <div class="form-group"><label>Deskripsi Singkat</label><input type="text" id="adminNewTplDesc"
+          placeholder="Deskripsi template romantis..."></div>
+      <div class="form-group">
+        <label>Isi Full Coding HTML (Dapat diedit / discan otomatis)</label>
+        <textarea id="adminNewTplRawCode" placeholder="Paste atau hasil upload coding HTML Anda di sini..."
+          oninput="autoDetectHtmlElements()"></textarea>
+      </div>
+      <div
+        style="background: rgba(0,0,0,0.4); padding: 15px; border-radius: 8px; margin: 15px 0; border: 1px solid var(--line);">
+        <h4 style="color: var(--gold-light); font-size: 13px; margin-bottom: 10px;">🔍 Hasil Deteksi Otomatis & Aturan
+          Edit User:</h4>
+        <button type="button" class="btn btn-outline" style="font-size:12px; padding:8px 14px; margin-bottom:12px;"
+          onclick="openManualPicker()">🎯 Pilih Teks Manual (Klik Bagian di Preview)</button>
+        <div id="detectedFieldsInspector" style="display: grid; gap: 8px; font-size: 12px;">
+          <p style="color: #888;">Belum ada coding HTML yang dimasukkan atau dipindai.</p>
+        </div>
+      </div>
+      <input type="hidden" id="editPublicTplIndexId" value="">
+      <div style="display:flex; gap:10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" id="btnSavePublicTpl" onclick="adminPublishToPublic()">🚀 Terbitkan ke Template
+          Publik</button>
+        <button class="btn btn-outline" id="btnCancelEditPublic" style="display:none;" onclick="resetAdminForm()">Batal
+          Edit</button>
+      </div>
+    </div>
+
+    <!-- PANEL OWNER: DATA AKUN TERDAFTAR (KHUSUS OWNER SAJA!)
+         Lapisan keamanannya 2: (1) panel ini display:none untuk user biasa,
+         (2) endpoint /api/auth/list di server menolak dengan 403 jika bukan Owner,
+         jadi walau user biasa coba akses lewat console browser pun datanya tidak akan keluar. -->
+    <div id="ownerUsersPanel"
+      style="display: none; background: rgba(217,178,92,0.06); border: 1px dashed var(--gold); padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+      <h3 style="color: var(--gold-light); margin-bottom: 10px;">📋 Data Akun Terdaftar</h3>
+      <p style="font-size: 12px; color: #ccc; margin-bottom: 15px;">Semua akun yang sudah mendaftar: nama, kontak,
+        tanggal dibuat, dan status premium.</p>
+      <div id="ownerUsersList">
+        <p style="color:#888; font-size:13px;">Memuat...</p>
+      </div>
+
+      <!-- PENGATURAN HARGA PREMIUM: Owner bisa ganti harga tanpa coding -->
+      <h3 style="color: var(--gold-light); margin: 25px 0 10px;">💰 Pengaturan Harga Premium</h3>
+      <p style="font-size: 12px; color: #ccc; margin-bottom: 12px;">Ganti harga & durasi premium di sini — semua tombol
+        dan modal pembayaran otomatis mengikuti.</p>
+      <div style="display:flex; gap:10px; flex-wrap: wrap; align-items: flex-end;">
+        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
+          <label>Harga Premium (Rp)</label>
+          <input type="number" id="settingPrice" min="0" step="500" placeholder="5000">
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:150px;">
+          <label>Durasi (hari)</label>
+          <input type="number" id="settingDuration" min="1" max="3650" placeholder="60">
+        </div>
+        <button class="btn btn-primary" style="margin-bottom:1px;" onclick="savePremiumSettings()">💾 Simpan
+          Harga</button>
+      </div>
+      <p id="settingPriceMsg" class="form-msg"></p>
+    </div>
+
+    <!-- BUKA LINK UNIK LANGSUNG -->
+    <div style="background: rgba(217,178,92,0.06); border: 1px solid var(--line); padding: 14px 16px; border-radius: 12px; margin-bottom: 24px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <span style="font-size:13px; color:var(--gold-light); font-weight:600;">🔗 Buka Link Teman:</span>
+      <input type="text" id="dashOpenLinkInput" placeholder="Masukkan html://Buatkamu atau Buatkamu"
+        style="flex:1; min-width:180px; background:#110e19; color:#fff; border:1px solid rgba(255,255,255,0.16); padding:8px 12px; border-radius:8px; font-size:13px;">
+      <button class="btn btn-primary" style="padding:8px 16px; font-size:13px;" onclick="openLinkFromInput('dashOpenLinkInput')">Buka Halaman</button>
+    </div>
+
+    <!-- MENU 1: TEMPLATE PUBLIK -->
+    <div class="section-title">
+      <h3>🌐 Template Publik (Siap Pakai / Lihat Saja untuk Akun Free)</h3>
+    </div>
+    <div class="grid-templates" id="publicTemplatesGrid"></div>
+
+    <!-- MENU 2: KUSTOMISASI SAYA -->
+    <div class="section-title" style="margin-top: 40px;">
+      <h3>🎨 Kustomisasi / Template Saya</h3>
+    </div>
+    <div class="grid-templates" id="myCustomList">
+      <p style="color: #888; font-size: 13px;">Belum ada kustomisasi tersimpan.</p>
+    </div>
+  </section>
+
+  <!-- 4.1 INFO AKUN (BANDINGKAN FREE vs PREMIUM) -->
+  <section id="accountInfo" class="platform-view">
+    <div class="welcome-banner">
+      <div>
+        <h2 style="color:#fff;">📊 Info Akun Anda</h2>
+        <div id="accountInfoBadge"></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="switchView('dashboard')">🏠 Kembali ke Home</button>
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:0;">
+      <h3>⚡ Perbandingan Akun FREE vs PREMIUM</h3>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;">
+      <div class="info-card" style="border-color:#666;">
+        <h3 style="color:#ccc;">🆓 Akun FREE</h3>
+        <p style="margin-top:10px; line-height:2;">✅ Melihat template publik<br>❌ Tidak bisa edit / kustomisasi<br>❌
+          Tidak bisa simpan karya<br>❌ Tidak bisa buat link share pribadi<br>❌ Tanpa akses fitur premium</p>
+        <button class="btn btn-outline full-width" style="margin-top:15px;" onclick="switchView('dashboard')">🏠 Kembali
+          ke Home</button>
+      </div>
+      <div class="info-card" style="border-color:#ffd700; box-shadow:0 0 24px rgba(255,215,0,.12);">
+        <h3 style="color:#ffd700;">✨ Akun PREMIUM</h3>
+        <p style="margin-top:10px; line-height:2;">✅ Semua fitur FREE<br>✅ Edit & kustomisasi template tak terbatas<br>✅
+          Simpan karya pribadi<br>✅ Buat link share pribadi<br>✅ Akses penuh selama <b id="infoPremiumDays">60 hari</b>
+        </p>
+        <button id="btnInfoUpgrade" class="btn btn-primary full-width" style="margin-top:15px;"
+          onclick="openDanaModal()">✨ Upgrade Premium Sekarang</button>
+        <button class="btn btn-outline full-width" style="margin-top:10px;" onclick="switchView('dashboard')">🏠 Kembali
+          ke Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. DYNAMIC EDITOR VIEW -->
+  <section id="editorView" class="platform-view">
+    <div
+      style="max-width: 650px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); padding: 30px; border-radius: 12px;">
+      <h2 style="color: var(--gold-light); margin-bottom: 5px;">🎨 Editor Kustomisasi Dinamis</h2>
+      <p style="font-size: 13px; color: #a09cb0; margin-bottom: 20px;">Sesuaikan isi elemen sesuai izin yang diatur oleh
+        Owner.</p>
+
+      <input type="hidden" id="editIndexId" value="">
+      <input type="hidden" id="activeTemplateSourceId" value="">
+
+      <div class="form-group"><label>Nama Proyek Anda</label><input type="text" id="editProjectTitle"
+          value="Proyek Ucapan Kustom"></div>
+
+      <div id="dynamicEditorFieldsContainer"></div>
+
+      <div
+        style="background: rgba(217,178,92,0.08); border: 1px dashed var(--gold); padding: 15px; border-radius: 8px; margin: 20px 0;">
+        <label style="color: var(--gold); font-weight: 600; margin-bottom: 8px; display:block;">🔗 Link Bagikan
+          Unik</label>
+        <div class="form-group" style="margin:0 0 10px;">
+          <label style="font-size:12px;">Nama Link Pribadi — contoh: Buatkamu</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="customSlugInput" placeholder="Buatkamu" oninput="updateSlugPreview()"
+              style="background:#110e19; color:#fff; flex:1; min-width:160px;">
+            <div id="slugPreview" style="width:100%; margin-top:6px; font-size:12px; color:#d9b25c;
+              font-family: monospace;">Preview: html://…</div>
+            <button class="btn btn-primary" style="font-size:12px; padding:8px 14px;"
+              onclick="createNamedShareLink()">💾
+              Simpan & Buat Link</button>
+          </div>
+          <p style="font-size:11px; color:#a09cb0; margin-top:6px;">Link unik: <b>html://NamaLink</b> — ketuk link untuk
+            langsung membuka hasilnya (lihat saja, tidak bisa diedit).</p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items:center;">
+          <input type="text" id="generatedLinkResult" readonly
+            style="background:#110e19; color:var(--gold-light); flex:1; font-family:monospace; font-weight:600;"
+            placeholder="Simpan dulu untuk generate html://...">
+          <a id="generatedLinkClickBtn" href="#" onclick="openGeneratedLink(); return false;"
+            class="btn btn-primary" style="display:none; text-decoration:none; font-size:12px; padding:9px 14px;">🔗 Buka</a>
+          <button class="btn btn-outline" onclick="copyShareLink()">Salin Link</button>
+          <button class="btn btn-wa" onclick="shareViaWhatsapp()">Bagikan via WA</button>
+        </div>
+        <p id="editorCopyStatus" style="font-size:12px; color:#8de08d; margin-top:8px; min-height:16px;"></p>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveMyCustomData()">Simpan & Buat Link 💾</button>
+        <button class="btn btn-outline" onclick="switchView('dashboard')">Kembali ke Dashboard</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DYNAMIC VIEWER CONTAINER -->
+  <div id="template-viewer-container">
+    <div id="renderedHtmlSandbox" style="width: 100%; min-height: 100vh;"></div>
+    <div id="returnToolbar">
+      <button type="button" id="btnKembali" onclick="handleKembali()">
+        <span style="font-size:18px;">↩</span>
+        <span>Kembali ke Dashboard / Utama</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- OVERLAY: PILIH TEKS MANUAL (KHUSUS OWNER) -->
+  <!-- Owner melihat preview template, lalu klik teks/bagian mana pun
+       yang boleh diedit user. Klik = otomatis jadi kolom edit. -->
+  <div id="manualPickOverlay"
+    style="display:none; position:fixed; inset:0; z-index:999999; background:rgba(0,0,0,.92); flex-direction:column;">
+    <div
+      style="padding:10px 16px; background:#130f1d; border-bottom:1px solid var(--gold); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <span style="font-size:13px; color:var(--gold-light);">🎯 Mode Pilih Manual — klik teks/bagian di bawah yang boleh
+        diedit user (sudah dipilih: <b id="manualPickCount">0</b>)</span>
+      <button class="btn btn-primary" style="font-size:12px; padding:8px 16px;" onclick="closeManualPicker()">✔ Selesai
+        & Simpan Pilihan</button>
+    </div>
+    <iframe id="manualPickFrame" style="flex:1; width:100%; border:none; background:#fff;"></iframe>
+  </div>
+
+  <!-- PAYMENT MODAL DANA -->
+  <div class="modal-overlay" id="danaModal">
+    <div class="modal-box">
+      <h3 style="color: #ff7eb3; margin-bottom: 8px;">Upgrade Akun Premium (<span id="modalPriceLabel">Rp 5.000 / 60
+          Hari</span>)</h3>
+      <p style="font-size: 13px; color: #ccc; margin-bottom: 15px;">Klik tombol di bawah untuk membuat permintaan
+        pembayaran dan mendapat kode unik.</p>
+
+      <div id="danaStepStart">
+        <button class="btn btn-primary full-width" onclick="createPaymentRequest()">Buat Permintaan Pembayaran</button>
+      </div>
+
+      <div id="danaStepPay" style="display:none;">
+        <div class="dana-number" id="danaNumberDisplay" style="display:none;">-</div>
+        <div id="danaMaskedNumber" style="font-size:12px; color:#999; margin-bottom:10px; text-align:center;">
+          Klik pembayaran dana untuk upgrade akun.
+        </div>
+        <div
+          style="background: rgba(0,0,0,0.4); border: 1px solid var(--line); padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+          <p style="font-size: 12px; color: #ccc;">Nominal yang harus dibayar:</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <span id="danaAmountDisplay" style="font-size:22px; font-weight:700; color:var(--gold-light);">Rp
+              5.000</span>
+            <button class="btn btn-outline" style="font-size:11px; padding:6px 12px;" onclick="copyDanaAmount()">📋
+              Salin Nominal</button>
+          </div>
+        </div>
+        <p style="font-size: 11px; color: var(--gold); margin-bottom: 10px;" id="danaOwnerDisplay"></p>
+        <p style="font-size: 12px; color: #ccc; margin-bottom: 15px;" id="danaInstruksiDisplay"></p>
+
+        <a id="danaDeepLinkBtn" href="#" target="_blank" rel="noopener" class="btn btn-dana full-width"
+          style="text-decoration:none; display:block; padding:12px; text-align:center; margin-bottom:10px;"
+          onclick="handleDanaBtnClick()">
+          📱 Buka Aplikasi DANA (Nominal Otomatis)
+        </a>
+
+        <a id="danaWaConfirmBtn" href="#" target="_blank" rel="noopener" class="btn btn-wa full-width"
+          style="text-decoration:none; display:block; padding:12px; text-align:center; margin-bottom:12px;">
+          💬 Kabari Admin via WhatsApp (opsional, percepat konfirmasi)
+        </a>
+        <p style="font-size:11px; color:#999; margin:-6px 0 12px; text-align:left;">
+          ⚠️ Pesan WA <b>tidak dihitung sebagai bukti</b>. Pembayaran hanya dianggap sah setelah
+          <b>bukti transfer (screenshot)</b> diupload di bawah DAN nominalnya terverifikasi di DANA Admin.
+        </p>
+
+        <div class="form-group" style="text-align:left;">
+          <label>Upload Bukti Transfer (Screenshot)</label>
+          <input type="file" id="proofFileInput" accept="image/*" style="padding:8px; background:#1a1528;">
+        </div>
+        <button class="btn btn-primary full-width" onclick="uploadPaymentProof()">✔ Kirim Bukti Transfer (WAJIB)</button>
+        <p id="danaMsg" class="form-msg"></p>
+        <p id="danaPollStatus" style="font-size:12px; color:#8de08d; min-height:16px;"></p>
+      </div>
+
+      <button class="btn btn-outline full-width" style="margin-top: 8px; border:none;"
+        onclick="closeDanaModal()">Tutup</button>
+    </div>
+  </div>
+
+  <!-- MODAL SUKSES: LINK UNIK html://... -->
+  <div class="modal-overlay" id="shareSuccessModal">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="font-size:36px; margin-bottom:6px;">💝</div>
+      <h3 style="color:var(--gold-light); margin-bottom:6px;">Kustomisasi Disimpan & Link Unik Berhasil Dibuat!</h3>
+      <p style="font-size:12px; color:#b8b2c8; margin-bottom:14px;">Ketuk link di bawah untuk langsung melihat hasilnya, lalu salin atau bagikan:</p>
+
+      <a id="modalShareLinkAnchor" href="#" onclick="openGeneratedLink(); return false;"
+        style="display:block; background:rgba(217,178,92,0.12); border:1px solid var(--gold); color:var(--gold-light); font-family:monospace; font-size:18px; font-weight:700; padding:14px 12px; border-radius:10px; text-decoration:none; word-break:break-all; margin-bottom:8px;">
+        html://Buatkamu
+      </a>
+      <p style="font-size:11px; color:#8de08d; min-height:16px; margin-bottom:12px;" id="modalCopyFeedback"></p>
+
+      <div style="display:grid; gap:8px;">
+        <button class="btn btn-primary full-width" onclick="copyShareLink()">📋 Salin Link</button>
+        <button class="btn btn-wa full-width" onclick="shareViaWhatsapp()">💬 Bagikan ke WhatsApp</button>
+        <button class="btn btn-outline full-width" onclick="shareWebLinkViaWhatsapp()" style="font-size:12px;">🌐 Bagikan Link Web (Klik Langsung di WA)</button>
+        <button class="btn btn-outline full-width" onclick="closeShareSuccessModal(); openGeneratedLink();" style="font-size:12px;">👁️ Buka Halaman Sekarang</button>
+      </div>
+      <p style="font-size:11px; color:#8f89a3; margin-top:10px; line-height:1.5;">
+        Info: Di WhatsApp, link <b>html://...</b> dibuka lewat APK FeelDream (atau tombol <b>Buka Link</b>). Pakai tombol <b>Bagikan Link Web</b> jika ingin link biru yang langsung terbuka di browser.
+      </p>
+      <button class="btn btn-outline full-width" style="margin-top:10px; border:none;" onclick="closeShareSuccessModal()">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    const API = ''; // sama origin (Express menyajikan frontend & API bersamaan)
+    let authToken = localStorage.getItem('feeldream_token') || null;
+    let currentUser = null;
+    let currentPaymentId = null;
+    let publicTemplatesCache = [];
+
+    // ---------------- KEAMANAN: escapeHtml ----------------
+    // Mengubah karakter < > " & menjadi entitas HTML agar teks dari user
+    // TIDAK bisa disisipkan sebagai kode HTML/JavaScript (mencegah serangan XSS).
+    // SELALU pakai fungsi ini sebelum menampilkan teks user lewat innerHTML.
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    async function api(path, options = {}) {
+      const headers = options.headers || {};
+      headers['Content-Type'] = headers['Content-Type'] || 'application/json';
+      if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+      const resp = await fetch(API + path, { ...options, headers });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const openSlug = urlParams.get('open');
+      if (openSlug) {
+        if (authToken) {
+          try {
+            const res = await api('/api/auth/me');
+            currentUser = res.user;
+          } catch (e) { /* lanjut mode tamu */ }
+        }
+        await openShortLink(openSlug);
+        return;
+      }
+
+      const dataEncoded = urlParams.get('data');
+      if (dataEncoded) {
+        try {
+          const decodedJson = decodeURIComponent(escape(atob(dataEncoded)));
+          renderSharedTemplate(JSON.parse(decodedJson));
+        } catch (e) { console.error('Link rusak'); }
+        return;
+      }
+
+      if (authToken) {
+        try {
+          const res = await api('/api/auth/me');
+          currentUser = res.user;
+          await initDashboard();
+          switchView('dashboard');
+          return;
+        } catch (e) {
+          authToken = null;
+          localStorage.removeItem('feeldream_token');
+        }
+      }
+      switchView('landing');
+    });
+
+    function switchView(viewId) {
+      // Jika pindah dari dashboard ke menu lain, matikan video agar musiknya tidak terus bunyi
+      if (viewId !== 'dashboard') {
+        const video = document.getElementById('dashboardVideo');
+        if (video) { try { video.pause(); } catch (e) { } }
+      }
+      // Jika pindah dari viewer template, hapus iframe-nya supaya musik template ikut berhenti
+      if (viewId !== 'template-viewer-container' && !document.getElementById(viewId).closest('#template-viewer-container')) {
+        const sandbox = document.getElementById('renderedHtmlSandbox');
+        if (sandbox && document.getElementById('template-viewer-container').classList.contains('active') && viewId !== 'editorView') {
+          sandbox.innerHTML = '';
+        }
+      }
+      document.querySelectorAll('.platform-view').forEach(v => v.classList.remove('active'));
+      if (viewId !== 'template-viewer-container') {
+        document.getElementById('template-viewer-container').classList.remove('active');
+        document.getElementById('returnToolbar').classList.remove('show');
+      }
+      const isLoggedIn = !!currentUser;
+      document.getElementById('navLinks').style.display = isLoggedIn ? 'none' : 'flex';
+      document.getElementById('navAccount').style.display = isLoggedIn ? 'flex' : 'none';
+      if (isLoggedIn) updateNavAccountInfo();
+      document.getElementById('platformNav').style.display = 'flex';
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function formatDateTs(ts) {
+      if (!ts) return '-';
+      return new Date(ts).toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function updateNavAccountInfo() {
+      if (!currentUser) return;
+      document.getElementById('navAccName').textContent = currentUser.name || currentUser.contact;
+      document.getElementById('navAccInfo').textContent =
+        currentUser.contact + ' • Akun dibuat: ' + formatDateTs(currentUser.createdAt);
+    }
+
+    // ---------------- JAM & TANGGAL OTOMATIS DI NAVBAR ----------------
+    // Di-update setiap 1 detik lewat setInterval supaya selalu akurat.
+    function updateNavClock() {
+      const now = new Date();
+      const hari = now.toLocaleDateString('id-ID', { weekday: 'long' });
+      const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const el = document.getElementById('navClock');
+      if (el) el.textContent = `${hari}, ${tanggal} • ${jam}`;
+    }
+    setInterval(updateNavClock, 1000);
+    updateNavClock();
+
+    function setMsg(id, text, isErr) {
+      const el = document.getElementById(id);
+      el.textContent = text || '';
+      el.className = 'form-msg ' + (isErr ? 'err' : 'ok');
+    }
+
+    // ---------------- REGISTER / LOGIN (2 langkah + OTP) ----------------
+    let registerContact = null;
+    let registerVia = null;
+
+    async function handleRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const contact = document.getElementById('regContact').value.trim();
+      const password = document.getElementById('regPass').value.trim();
+      if (!name || !contact || !password) return setMsg('registerMsg', 'Semua kolom wajib diisi!', true);
+      const btn = document.getElementById('btnRegisterSend');
+      btn.disabled = true; btn.textContent = 'Mengirim OTP...';
+      try {
+        const res = await api('/api/auth/register/send-otp', { method: 'POST', body: JSON.stringify({ name, contact, password }) });
+        registerContact = contact;
+        registerVia = res.via;
+        if (registerVia === 'email') {
+          document.getElementById('regOtpTitle').textContent = '📧 Masukkan Kode OTP Email';
+          document.getElementById('regOtpHint').textContent = 'Kode 6 digit sudah dikirim ke ' + escapeHtml(contact) + ' — cek Inbox atau folder Spam ya!';
+        } else {
+          document.getElementById('regOtpTitle').textContent = '💬 Masukkan Kode OTP WhatsApp';
+          document.getElementById('regOtpHint').textContent = 'Kode 6 digit sudah dikirim ke WhatsApp ' + escapeHtml(contact) + '.';
+        }
+        document.getElementById('inputRegOtp').value = '';
+        document.getElementById('registerStep1').style.display = 'none';
+        document.getElementById('registerStep2').style.display = 'block';
+        setMsg('registerMsg', res.message, false);
+      } catch (e) { setMsg('registerMsg', e.message, true); }
+      finally { btn.disabled = false; btn.textContent = 'Daftar Untuk verifikasi'; }
+    }
+
+    async function verifyRegisterOtp() {
+      const otp = document.getElementById('inputRegOtp').value.trim();
+      if (!otp || otp.length !== 6) return setMsg('registerMsg', 'Masukkan 6 digit kode OTP!', true);
+      const btn = document.getElementById('btnRegisterVerify');
+      btn.disabled = true; btn.textContent = 'Memeriksa...';
+      try {
+        await api('/api/auth/register/verify', { method: 'POST', body: JSON.stringify({ contact: registerContact, otp }) });
+        setMsg('registerMsg', '✅ Pendaftaran berhasil! Silakan masuk.', false);
+        setTimeout(() => switchView('login'), 900);
+      } catch (e) { setMsg('registerMsg', e.message, true); }
+      finally { btn.disabled = false; btn.textContent = '✔ Konfirmasi & Buat Akun'; }
+    }
+
+    async function resendRegisterOtp() {
+      if (!registerContact) return setMsg('registerMsg', 'Isi dulu data pendaftaran di langkah 1.', true);
+      const btn = document.getElementById('btnRegisterResend');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        const res = await api('/api/auth/register/send-otp', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('regName').value.trim(),
+            contact: registerContact,
+            password: document.getElementById('regPass').value.trim()
+          })
+        });
+        registerVia = res.via;
+        setMsg('registerMsg', 'Kode OTP baru sudah dikirim. ' + (registerVia === 'email' ? 'Cek Inbox/Spam email kamu!' : 'Cek WhatsApp kamu!'), false);
+      } catch (e) { setMsg('registerMsg', e.message, true); }
+      finally { btn.disabled = false; btn.textContent = '📩 Kirim Ulang'; }
+    }
+
+    function backToRegisterStep1() {
+      document.getElementById('registerStep2').style.display = 'none';
+      document.getElementById('registerStep1').style.display = 'block';
+      setMsg('registerMsg', '', false);
+    }
+
+    async function handleLogin() {
+      const contact = document.getElementById('logContact').value.trim();
+      const password = document.getElementById('logPass').value.trim();
+      try {
+        const res = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ contact, password }) });
+        authToken = res.token;
+        currentUser = res.user;
+        localStorage.setItem('feeldream_token', authToken);
+        await initDashboard();
+        switchView('dashboard');
+      } catch (e) { setMsg('loginMsg', e.message, true); }
+    }
+
+    // stopAllMedia: mematikan SEMUA suara/video yang masih berjalan
+    // (video dashboard + iframe template) supaya tidak bunyi terus
+    // setelah logout atau keluar dari halaman template.
+    function stopAllMedia() {
+      const video = document.getElementById('dashboardVideo');
+      if (video) { try { video.pause(); } catch (e) { } }
+      const sandbox = document.getElementById('renderedHtmlSandbox');
+      if (sandbox) sandbox.innerHTML = ''; // menghapus iframe = musik template ikut mati
+      document.getElementById('template-viewer-container').classList.remove('active');
+      document.getElementById('returnToolbar').classList.remove('show');
+    }
+
+    function logout() {
+      stopAllMedia(); // matikan video dashboard & musik template saat logout
+      stopPaymentStatusPolling();
+      authToken = null;
+      currentUser = null;
+      window._dashboardInitialized = false;
+      localStorage.removeItem('feeldream_token');
+      // Sembunyikan panel khusus owner supaya tidak bocor ke user biasa
+      document.getElementById('adminPanelSection').style.display = 'none';
+      document.getElementById('ownerUsersPanel').style.display = 'none';
+      document.getElementById('navLinks').style.display = 'flex';
+      document.getElementById('navAccount').style.display = 'none';
+      switchView('landing');
+    }
+
+    // ---------------- LUPA PASSWORD (OTP NYATA) ----------------
+    let forgotContact = null;
+
+    async function sendWhatsappOtpReal() {
+      const waNumber = document.getElementById('forgotWaNumber').value.trim();
+      if (!waNumber || waNumber.length < 6) return setMsg('forgot1Msg', 'Masukkan nomor WhatsApp atau Email yang valid!', true);
+      const btn = document.getElementById('btnSendOtp');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        await api('/api/auth/forgot/send-otp', { method: 'POST', body: JSON.stringify({ contact: waNumber }) });
+        forgotContact = waNumber;
+        const isEmailInput = waNumber.includes('@');
+        setMsg('forgot1Msg', isEmailInput
+          ? 'Kode OTP terkirim ke Email Anda (cek Inbox/Spam)!'
+          : 'Kode OTP terkirim ke WhatsApp Anda!', false);
+        setTimeout(() => switchView('forgotStep2'), 600);
+      } catch (e) {
+        setMsg('forgot1Msg', e.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = '📩 Kirim Kode OTP ke WhatsApp';
+      }
+    }
+
+    // Kembali dari step OTP ke halaman login (nomor tidak dihapus, biar gampang kalau mau kirim ulang)
+    function backToForgotStep1() {
+      setMsg('forgot2Msg', '', false);
+      document.getElementById('inputWaOtp').value = '';
+      switchView('login');
+    }
+
+    // Kirim ulang kode OTP ke WhatsApp (pakai nomor yang sama, tanpa isi ulang form)
+    async function resendWhatsappOtp() {
+      if (!forgotContact) return setMsg('forgot2Msg', 'Nomor belum ada. Silakan kembali dan kirim OTP dari awal.', true);
+      const btn = document.getElementById('btnResendOtp');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        await api('/api/auth/forgot/send-otp', { method: 'POST', body: JSON.stringify({ contact: forgotContact }) });
+        setMsg('forgot2Msg', 'Kode OTP baru sudah dikirim ke WhatsApp Anda!', false);
+      } catch (e) {
+        setMsg('forgot2Msg', e.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = '📩 Kirim Ulang Kode OTP';
+      }
+    }
+
+    let resetTokenTemp = null;
+
+    // Kirim ulang OTP pakai nomor yang sudah dimasukkan di step 1
+    async function resendWhatsappOtp() {
+      if (!forgotContact) {
+        // Jaga-jaga kalau halaman di-refresh: kembali ke step 1 supaya user isi nomor lagi
+        setMsg('forgot2Msg', 'Sesi terputus. Silakan isi nomor dan kirim OTP dari awal.', true);
+        setTimeout(() => switchView('forgotStep1'), 1200);
+        return;
+      }
+      const btn = document.getElementById('btnResendOtp');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        await api('/api/auth/forgot/send-otp', { method: 'POST', body: JSON.stringify({ contact: forgotContact }) });
+        setMsg('forgot2Msg', 'Kode OTP baru terkirim ke WhatsApp Anda! Cek pesan terbaru.', false);
+      } catch (e) {
+        setMsg('forgot2Msg', e.message, true);
+      } finally {
+        btn.disabled = false; btn.textContent = '📩 Kirim Ulang Kode OTP';
+      }
+    }
+
+    async function verifyWaOtpCode() {
+      const otp = document.getElementById('inputWaOtp').value.trim();
+      try {
+        const res = await api('/api/auth/forgot/verify-otp', { method: 'POST', body: JSON.stringify({ contact: forgotContact, otp }) });
+        resetTokenTemp = res.resetToken;
+        switchView('forgotStep3');
+      } catch (e) { setMsg('forgot2Msg', e.message, true); }
+    }
+
+    async function saveNewPasswordReal() {
+      const newPassword = document.getElementById('newPasswordInput').value.trim();
+      try {
+        await api('/api/auth/forgot/reset-password', { method: 'POST', body: JSON.stringify({ resetToken: resetTokenTemp, newPassword }) });
+        setMsg('forgot3Msg', 'Kata sandi baru berhasil disimpan! Silakan masuk kembali.', false);
+        setTimeout(() => switchView('login'), 900);
+      } catch (e) { setMsg('forgot3Msg', e.message, true); }
+    }
+
+    // ---------------- INFO AKUN (FREE vs PREMIUM) ----------------
+    // Dipanggil saat user klik "Dashboard Info" di navbar.
+    // Menampilkan status akun + perbandingan fitur FREE vs PREMIUM.
+    function openAccountInfo() {
+      if (!currentUser) return switchView('login');
+      const badge = document.getElementById('accountInfoBadge');
+      const btnUp = document.getElementById('btnInfoUpgrade');
+      if (currentUser.isOwner) {
+        badge.innerHTML = '<span class="badge-owner">👑 OWNER / ADMIN UTAMA</span>';
+        btnUp.style.display = 'none';
+      } else if (currentUser.isPremium) {
+        const sisa = Math.ceil((currentUser.premiumExpiry - Date.now()) / (1000 * 60 * 60 * 24));
+        badge.innerHTML = `<span class="badge-premium">✨ PREMIUM ACTIVE (Sisa ${sisa > 0 ? sisa : 0} Hari)</span>`;
+        btnUp.style.display = 'none';
+      } else {
+        badge.innerHTML = '<span class="badge-free">FREE ACCOUNT — Upgrade untuk buka semua fitur</span>';
+        btnUp.style.display = 'inline-block';
+      }
+      switchView('accountInfo');
+    }
+
+    // ---------------- VIDEO DASHBOARD ----------------
+    // Cara pakai (khusus Owner):
+    //   1. Taruh file video (.mp4 / .webm) ke folder: server/public/videos
+    //   2. SELESAI — tidak perlu mengubah kode! Daftar video otomatis tampil
+    //      dan diputar bergantian. Jumlah video bebas (bisa banyak).
+    // Catatan: browser melarang autoplay dengan suara, jadi video mulai
+    // DALAM keadaan bisu — user tinggal klik "Nyalakan Suara".
+    let dashboardVideoList = [];
+    let dashboardVideoIndex = 0;
+
+    async function initDashboardVideo() {
+      try {
+        const res = await api('/api/videos');
+        dashboardVideoList = res.videos || [];
+      } catch (e) {
+        dashboardVideoList = [];
+      }
+      const section = document.getElementById('dashboardVideoSection');
+      if (!dashboardVideoList.length) {
+        // Belum ada video -> sembunyikan section supaya dashboard tetap rapi
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      loadDashboardVideo(0);
+    }
+
+    function loadDashboardVideo(index) {
+      const video = document.getElementById('dashboardVideo');
+      dashboardVideoIndex = ((index % dashboardVideoList.length) + dashboardVideoList.length) % dashboardVideoList.length;
+      video.src = '/videos/' + encodeURIComponent(dashboardVideoList[dashboardVideoIndex]);
+      video.play().catch(() => { /* autoplay gagal — biarkan user tekan play */ });
+      document.getElementById('videoNowPlaying').textContent =
+        `🎞 Memutar: ${dashboardVideoList[dashboardVideoIndex]} (${dashboardVideoIndex + 1} dari ${dashboardVideoList.length})`;
+    }
+
+    function nextDashboardVideo() { loadDashboardVideo(dashboardVideoIndex + 1); }
+
+    // Video selesai -> otomatis lanjut ke video berikutnya (kalau ada >1)
+    document.getElementById('dashboardVideo').addEventListener('ended', nextDashboardVideo);
+
+    // Pause / putar ulang video
+    function toggleDashboardVideo() {
+      const video = document.getElementById('dashboardVideo');
+      const btn = document.getElementById('btnVideoToggle');
+      if (video.paused) { video.play(); btn.textContent = '⏸ Jeda Video'; }
+      else { video.pause(); btn.textContent = '▶ Putar Video'; }
+    }
+
+    // Matikan / nyalakan suara video
+    function toggleVideoSound() {
+      const video = document.getElementById('dashboardVideo');
+      const btn = document.getElementById('btnVideoMute');
+      video.muted = !video.muted;
+      btn.textContent = video.muted ? '🔇 Nyalakan Suara' : '🔊 Matikan Suara';
+      if (!video.muted) video.play().catch(() => { }); // browser kadang minta "gesture" dulu
+    }
+
+    // ---------------- PENGATURAN HARGA PREMIUM (OWNER) ----------------
+    // loadPricing: mengambil harga terbaru dari server lalu menampilkannya
+    // di tombol upgrade & modal pembayaran (semua otomatis mengikuti).
+    let premiumPrice = 5000, premiumDays = 60;
+    async function loadPricing() {
+      try {
+        const res = await api('/api/payment/price');
+        premiumPrice = Number(res.price);
+        premiumDays = Number(res.durationDays);
+        const label = `Rp ${premiumPrice.toLocaleString('id-ID')} / ${premiumDays} Hari`;
+        const a = document.getElementById('upgradePriceLabel');
+        const b = document.getElementById('modalPriceLabel');
+        if (a) a.textContent = label;
+        if (b) b.textContent = label;
+        const durEl = document.getElementById('benefitDurationLabel');
+        if (durEl) durEl.textContent = premiumDays + ' hari';
+        document.querySelectorAll('.upgradePriceMirror').forEach(el => el.textContent = label);
+      } catch (e) { /* pakai nilai default jika gagal */ }
+    }
+
+    // savePremiumSettings: khusus Owner — simpan harga & durasi baru ke server
+    async function savePremiumSettings() {
+      const price = Number(document.getElementById('settingPrice').value);
+      const durationDays = Number(document.getElementById('settingDuration').value);
+      if (isNaN(price) || isNaN(durationDays)) return setMsg('settingPriceMsg', 'Isi harga dan durasi dengan angka!', true);
+      try {
+        const res = await api('/api/payment/price', { method: 'POST', body: JSON.stringify({ price, durationDays }) });
+        setMsg('settingPriceMsg', res.message, false);
+        await loadPricing(); // langsung refresh label di seluruh halaman
+      } catch (e) { setMsg('settingPriceMsg', e.message, true); }
+    }
+
+    // ---------------- DASHBOARD ----------------
+    async function initDashboard() {
+      window._dashboardInitialized = true;
+      document.getElementById('userGreeting').innerText = `Selamat datang, ${currentUser.name}!`;
+      loadPricing(); // ambil harga premium terbaru (diatur Owner)
+      const badgeContainer = document.getElementById('userStatusContainer');
+      const adminSection = document.getElementById('adminPanelSection');
+
+      if (currentUser.isOwner) {
+        badgeContainer.innerHTML = `<span class="badge-owner">👑 OWNER / ADMIN UTAMA</span>`;
+        document.getElementById('btnUpgradeMenu').style.display = 'none';
+        adminSection.style.display = 'block';
+        document.getElementById('ownerUsersPanel').style.display = 'block';
+        loadAdminPendingPayments();
+        loadOwnerUsers();
+      } else if (currentUser.isPremium) {
+        let sisaHari = Math.ceil((currentUser.premiumExpiry - Date.now()) / (1000 * 60 * 60 * 24));
+        badgeContainer.innerHTML = `<span class="badge-premium">✨ PREMIUM ACTIVE (Sisa ${sisaHari > 0 ? sisaHari : 0} Hari)</span>`;
+        document.getElementById('btnUpgradeMenu').style.display = 'none';
+        adminSection.style.display = 'none';
+        document.getElementById('ownerUsersPanel').style.display = 'none'; // sembunyikan panel owner
+      } else {
+        badgeContainer.innerHTML = `<span class="badge-free">FREE ACCOUNT (Hanya Bisa Lihat Template)</span>`;
+        document.getElementById('btnUpgradeMenu').style.display = 'inline-block';
+        adminSection.style.display = 'none';
+        document.getElementById('ownerUsersPanel').style.display = 'none'; // sembunyikan panel owner
+      }
+      // Info manfaat Premium vs Free di dashboard
+      const benefitsSection = document.getElementById('benefitsInfoSection');
+      const ctaBox = document.getElementById('benefitsCtaBox');
+      if (currentUser.isOwner) {
+        benefitsSection.style.display = 'none'; // Owner tidak perlu lihat info upgrade
+      } else {
+        benefitsSection.style.display = 'block';
+        if (currentUser.isPremium) {
+          ctaBox.innerHTML = '<p style="color:#8de08d; font-size:13px;">🎉 Kamu sudah PREMIUM — semua fitur di kolom kanan sudah aktif. Selamat berkarya!</p>';
+        } else {
+          ctaBox.innerHTML = '<button class="btn btn-primary" onclick="openDanaModal()">✨ Upgrade ke Premium Sekarang (<span class="upgradePriceMirror">Rp 5.000 / 60 Hari</span>)</button>';
+        }
+      }
+
+      await renderPublicTemplates();
+      await renderMyCustomList();
+      await initDashboardVideo(); // muat & putar video dashboard otomatis
+    }
+
+    // ---------------- TEMPLATE PUBLIK ----------------
+    async function renderPublicTemplates() {
+      const res = await api('/api/templates');
+      publicTemplatesCache = res.templates;
+      const grid = document.getElementById('publicTemplatesGrid');
+      const isOwner = currentUser && currentUser.isOwner;
+      const isFree = currentUser && !currentUser.isPremium && !isOwner;
+
+      let html = '';
+      publicTemplatesCache.forEach((tpl, index) => {
+        // escapeHtml: teks dari Owner di-escape agar aman dari serangan XSS
+        html += `
+          <div class="template-card">
+            <img src="${escapeHtml(tpl.thumbnail || 'https://htmlku.com/0/panda/hiya.gif')}" alt="Template">
+            <h3>${escapeHtml(tpl.title)}</h3>
+            <p>${escapeHtml(tpl.desc)}</p>
+            <div class="card-actions">
+              <button class="btn btn-outline" style="flex:1; font-size:11px; padding:6px;" onclick="previewPublicTemplate(${index})">👁️ Lihat</button>
+              ${isFree ? `<button class="btn btn-primary" style="font-size:11px; padding:6px;" onclick="openDanaModal()">✨ Edit (Upgrade)</button>` : ''}
+              ${!isFree ? `<button class="btn btn-primary" style="flex:1; font-size:11px; padding:6px;" onclick="usePublicTemplate(${index})">Gunakan & Edit</button>` : ''}
+              ${isOwner ? `
+                <button class="btn btn-outline" style="font-size:11px; padding:6px; border-color:#ff7eb3; color:#ff7eb3;" onclick="editPublicTemplate(${index})">Edit</button>
+                <button class="btn btn-danger" style="font-size:11px; padding:6px;" onclick="deletePublicTemplate(${index})">Hapus</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+
+    function previewPublicTemplate(index) {
+      const tpl = publicTemplatesCache[index];
+      const dataFields = {};
+      for (const key in tpl.customizableFields) dataFields[key] = tpl.customizableFields[key].value;
+      renderHtmlInSandbox(tpl.rawCode, dataFields, tpl.customizableFields);
+    }
+
+    function usePublicTemplate(index) {
+      if (!currentUser.isPremium && !currentUser.isOwner) {
+        alert('Akun Free hanya bisa melihat template. Silakan upgrade ke Premium.');
+        openDanaModal();
+        return;
+      }
+      const tpl = publicTemplatesCache[index];
+      document.getElementById('editIndexId').value = '';
+      document.getElementById('activeTemplateSourceId').value = tpl.id;
+      document.getElementById('editProjectTitle').value = 'Proyek: ' + tpl.title;
+
+      const container = document.getElementById('dynamicEditorFieldsContainer');
+      let formHtml = '';
+      for (const key in tpl.customizableFields) {
+        const field = tpl.customizableFields[key];
+        if (field.allow) {
+          formHtml += `
+            <div class="form-group">
+              <label>${escapeHtml(field.label)} (${escapeHtml(key)})</label>
+              <input type="text" class="dynamic-input-field" data-key="${escapeHtml(key)}" value="${escapeHtml(field.value)}">
+            </div>`;
+        }
+      }
+      container.innerHTML = formHtml;
+      document.getElementById('customSlugInput').value = '';
+      updateSlugPreview();
+      document.getElementById('generatedLinkResult').value = '';
+      document.getElementById('generatedLinkClickBtn').style.display = 'none';
+      document.getElementById('editorCopyStatus').textContent = '';
+      window._lastShareData = null;
+      switchView('editorView');
+    }
+
+    function applyShareLinkResult(shareRes) {
+      window._lastShareData = shareRes;
+      document.getElementById('generatedLinkResult').value = shareRes.shortLink;
+      const clickBtn = document.getElementById('generatedLinkClickBtn');
+      clickBtn.href = shareRes.shortLink;
+      clickBtn.textContent = '🔗 Buka ' + shareRes.shortLink;
+      clickBtn.style.display = 'inline-block';
+      document.getElementById('editorCopyStatus').textContent = '';
+    }
+
+    function openShareSuccessModal(shareRes) {
+      const anchor = document.getElementById('modalShareLinkAnchor');
+      anchor.textContent = shareRes.shortLink;
+      anchor.href = shareRes.shortLink;
+      document.getElementById('modalCopyFeedback').textContent = '';
+      document.getElementById('shareSuccessModal').style.display = 'flex';
+    }
+
+    function closeShareSuccessModal() {
+      document.getElementById('shareSuccessModal').style.display = 'none';
+    }
+
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) { /* fallback di bawah */ }
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function saveMyCustomData() {
+      if (!currentUser.isPremium && !currentUser.isOwner) {
+        alert('Simpan kustomisasi khusus akun Premium (60 Hari).');
+        openDanaModal();
+        return;
+      }
+      const index = document.getElementById('editIndexId').value;
+      const tplId = document.getElementById('activeTemplateSourceId').value;
+      const tpl = publicTemplatesCache.find(t => t.id == tplId) || publicTemplatesCache[0];
+
+      const fieldValues = {};
+      document.querySelectorAll('.dynamic-input-field').forEach(input => {
+        fieldValues[input.getAttribute('data-key')] = input.value;
+      });
+
+      const payload = {
+        index: index === '' ? null : Number(index),
+        templateId: tpl.id,
+        projectTitle: document.getElementById('editProjectTitle').value,
+        fieldValues,
+        rawCode: tpl.rawCode,
+        customizableFields: tpl.customizableFields
+      };
+
+      try {
+        const res = await api('/api/customs', { method: 'POST', body: JSON.stringify(payload) });
+        document.getElementById('editIndexId').value = res.index;
+        const slug = document.getElementById('customSlugInput').value.trim();
+        if (slug) {
+          try {
+            const shareRes = await api('/api/customs/share', {
+              method: 'POST',
+              body: JSON.stringify({ index: res.index, slug })
+            });
+            applyShareLinkResult(shareRes);
+            await renderMyCustomList();
+            openShareSuccessModal(shareRes);
+          } catch (shareErr) {
+            await renderMyCustomList();
+            alert('Kustomisasi berhasil disimpan, tapi link unik gagal dibuat:\n' + shareErr.message);
+          }
+        } else {
+          document.getElementById('editorCopyStatus').textContent =
+            '✅ Kustomisasi tersimpan! Ketik nama link (contoh: Buatkamu) di atas lalu klik Simpan & Buat Link.';
+          await renderMyCustomList();
+        }
+      } catch (e) { alert(e.message); }
+    }
+
+    async function renderMyCustomList() {
+      const container = document.getElementById('myCustomList');
+      let customList = [];
+      try {
+        const res = await api('/api/customs');
+        customList = res.customList || [];
+      } catch (e) { /* belum login penuh, dsb */ }
+
+      if (!customList.length) {
+        container.innerHTML = '<p style="color: #888; font-size: 13px;">Belum ada kustomisasi tersimpan.</p>';
+        return;
+      }
+
+      let html = '';
+      customList.forEach((item, idx) => {
+        const sampleTitle = (item.fieldValues && item.fieldValues.title) || item.projectTitle;
+        const slugBadge = item.shareSlug
+          ? `<div style="margin-bottom:10px;"><a href="html://${escapeHtml(item.shareSlug)}" onclick="openShortLink('${escapeHtml(item.shareSlug)}'); return false;" style="display:inline-block; font-family:monospace; font-size:12px; color:var(--gold-light); background:rgba(217,178,92,0.14); border:1px solid var(--line); padding:4px 8px; border-radius:6px; text-decoration:none;">🔗 html://${escapeHtml(item.shareSlug)}</a></div>`
+          : '';
+        html += `
+          <div class="template-card">
+            <img src="https://htmlku.com/0/panda/hiya.gif" alt="Preview">
+            <h3>${escapeHtml(item.projectTitle)}</h3>
+            <p>Info: ${escapeHtml(sampleTitle)}</p>
+            ${slugBadge}
+            <div class="card-actions">
+              <button class="btn btn-outline" style="font-size:11px; padding:6px;" onclick="editMyCustomTemplate(${idx})">Edit</button>
+              <button class="btn btn-primary" style="font-size:11px; padding:6px;" onclick="previewMyCustom(${idx})">Preview</button>
+              <button class="btn btn-danger" style="font-size:11px; padding:6px;" onclick="deleteMyCustomTemplate(${idx})">Hapus</button>
+            </div>
+          </div>`;
+      });
+      container.innerHTML = html;
+      window._myCustomListCache = customList;
+    }
+
+    function editMyCustomTemplate(index) {
+      const item = window._myCustomListCache[index];
+      const tpl = publicTemplatesCache.find(t => t.id == item.templateId) || publicTemplatesCache[0];
+
+      document.getElementById('editIndexId').value = index;
+      document.getElementById('activeTemplateSourceId').value = tpl.id;
+      document.getElementById('editProjectTitle').value = item.projectTitle;
+
+      const container = document.getElementById('dynamicEditorFieldsContainer');
+      let formHtml = '';
+      for (const key in tpl.customizableFields) {
+        const field = tpl.customizableFields[key];
+        if (field.allow) {
+          const val = item.fieldValues[key] !== undefined ? item.fieldValues[key] : field.value;
+          formHtml += `
+            <div class="form-group">
+              <label>${escapeHtml(field.label)} (${escapeHtml(key)})</label>
+              <input type="text" class="dynamic-input-field" data-key="${escapeHtml(key)}" value="${escapeHtml(val)}">
+            </div>`;
+        }
+      }
+      container.innerHTML = formHtml;
+      if (item.shareSlug) {
+        document.getElementById('customSlugInput').value = item.shareSlug;
+        updateSlugPreview();
+        applyShareLinkResult({
+          displaySlug: item.shareSlug,
+          shortLink: 'html://' + item.shareSlug,
+          webLink: window.location.origin + '/' + item.shareSlug
+        });
+      } else {
+        document.getElementById('customSlugInput').value = '';
+        updateSlugPreview();
+        document.getElementById('generatedLinkResult').value = '';
+        document.getElementById('generatedLinkClickBtn').style.display = 'none';
+        document.getElementById('editorCopyStatus').textContent = '';
+        window._lastShareData = null;
+      }
+      switchView('editorView');
+    }
+
+    async function deleteMyCustomTemplate(index) {
+      if (!confirm('Yakin ingin menghapus kustomisasi ini?')) return;
+      try {
+        await api('/api/customs/' + index, { method: 'DELETE' });
+        await renderMyCustomList();
+      } catch (e) { alert(e.message); }
+    }
+
+    function previewMyCustom(idx) {
+      const item = window._myCustomListCache[idx];
+      const tpl = publicTemplatesCache.find(t => t.id == item.templateId) || publicTemplatesCache[0];
+      renderHtmlInSandbox(tpl.rawCode, item.fieldValues, tpl.customizableFields);
+    }
+
+    // ================= LINK SHARE DENGAN NAMA PILIHAN USER =================
+    // User mengetik nama sendiri (mis. Buatkamu), klik Simpan & Buat Link,
+    // lalu dapat link unik html://Buatkamu yang bisa diklik, disalin, & dibagikan.
+    function updateSlugPreview() {
+      const v = (document.getElementById('customSlugInput').value || '').trim();
+      const clean = v
+        .replace(/^html:\/\//i, '')
+        .replace(/\.[hH][tT][mM][lL]?$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      document.getElementById('slugPreview').textContent =
+        clean ? ('Preview: html://' + clean) : 'Preview: html://…';
+    }
+
+    async function createNamedShareLink() {
+      if (!currentUser) return alert('Silakan masuk dulu.');
+      const slug = document.getElementById('customSlugInput').value.trim();
+      if (!slug) return alert('Tulis dulu nama link yang kamu mau, contoh: Buatkamu');
+      await saveMyCustomData();
+    }
+
+    async function copyShareLink() {
+      const input = document.getElementById('generatedLinkResult');
+      const link = (window._lastShareData && window._lastShareData.shortLink) || input.value;
+      if (!link) return alert('Simpan kustomisasi & isi nama link terlebih dahulu!');
+      const ok = await copyTextSafe(link);
+      const msg = ok
+        ? ('✅ Link ' + link + ' berhasil disalin!')
+        : ('Salin manual link ini: ' + link);
+      const modalFb = document.getElementById('modalCopyFeedback');
+      if (modalFb) modalFb.textContent = msg;
+      const edFb = document.getElementById('editorCopyStatus');
+      if (edFb) edFb.textContent = msg;
+    }
+
+    function shareViaWhatsapp() {
+      const link = (window._lastShareData && window._lastShareData.shortLink) || document.getElementById('generatedLinkResult').value;
+      if (!link) return alert('Simpan kustomisasi terlebih dahulu untuk membuat link!');
+      const text = encodeURIComponent('Nih, aku buatin sesuatu spesial buat kamu 💝 Buka link ini di aplikasi FeelDream ya: ' + link);
+      window.open('https://wa.me/?text=' + text, '_blank');
+    }
+
+    function shareWebLinkViaWhatsapp() {
+      const data = window._lastShareData;
+      const slug = (data && data.displaySlug) || (document.getElementById('generatedLinkResult').value || '').replace(/^html:\/\//i, '');
+      if (!slug) return alert('Simpan kustomisasi terlebih dahulu untuk membuat link!');
+      const webLink = (data && data.webLink) || (window.location.origin + '/' + slug);
+      const shortLink = 'html://' + slug;
+      const text = encodeURIComponent('Nih, aku buatin sesuatu spesial buat kamu 💝\nKlik untuk lihat: ' + webLink + '\nAtau buka di aplikasi FeelDream: ' + shortLink);
+      window.open('https://wa.me/?text=' + text, '_blank');
+    }
+
+    function openGeneratedLink() {
+      const val = (window._lastShareData && window._lastShareData.displaySlug) ||
+        document.getElementById('generatedLinkResult').value ||
+        document.getElementById('customSlugInput').value;
+      if (!val) return alert('Buat link unik terlebih dahulu!');
+      openShortLink(val);
+    }
+
+    function openLinkFromInput(inputId) {
+      const val = (document.getElementById(inputId).value || '').trim();
+      if (!val) return alert('Masukkan nama atau link dulu, contoh: html://Buatkamu');
+      openShortLink(val);
+    }
+
+    async function openShortLink(slugOrUrl) {
+      const clean = String(slugOrUrl || '')
+        .trim()
+        .replace(/^html:\/\//i, '')
+        .replace(/^https?:\/\/[^/]+\//i, '')
+        .replace(/\.html?$/i, '')
+        .replace(/^\/+|\/+$/g, '');
+      if (!clean) return alert('Nama link tidak valid.');
+      try {
+        const res = await api('/api/share/' + encodeURIComponent(clean));
+        renderRawHtmlInSandbox(res.html);
+      } catch (e) {
+        alert(e.message || 'Halaman tidak ditemukan.');
+      }
+    }
+
+    function renderRawHtmlInSandbox(finalHtml) {
+      document.getElementById('platformNav').style.display = 'none';
+      document.querySelectorAll('.platform-view').forEach(v => v.classList.remove('active'));
+
+      const sandbox = document.getElementById('renderedHtmlSandbox');
+      sandbox.innerHTML = `<iframe id="sandboxFrame" style="width:100%; height:100vh; border:none; display:block;"></iframe>`;
+
+      document.getElementById('template-viewer-container').classList.add('active');
+      document.getElementById('returnToolbar').classList.add('show');
+
+      const iframe = document.getElementById('sandboxFrame');
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open(); doc.write(finalHtml); doc.close();
+    }
+
+    function renderSharedTemplate(data) {
+      document.getElementById('platformNav').style.display = 'none';
+      renderHtmlInSandbox(data.rawCode, data.fieldValues, data.templateFields);
+    }
+
+    // ===== MESIN RENDER: menggabungkan coding + isi dari kolom edit user =====
+    // Dua jenis penggantian:
+    //   A. literal JS (dari deteksi "var x = \"teks\"" / innerHTML): teks asli
+    //      di coding diganti dengan isi kolom user secara aman (kutip di-escape)
+    //   B. placeholder {{nama}}: gaya template lama, tetap didukung
+    function renderHtmlInSandbox(rawCode, fieldValues, fieldsMeta) {
+      let finalHtml = rawCode;
+      if (fieldsMeta && fieldValues) {
+        // Tahap 1: penggantian berbasis 'literal' (string di dalam coding JS)
+        for (const key in fieldsMeta) {
+          const meta = fieldsMeta[key];
+          const newVal = fieldValues[key];
+          if (newVal === undefined || newVal === null) continue;
+          if (meta.literal) {
+            const newLiteral = '"' + jsEscape(newVal) + '"';
+            finalHtml = finalHtml.split(meta.literal).join(newLiteral);
+          }
+        }
+        // Tahap 2: penggantian teks statis di HTML. Diurutkan dari teks
+        // TERPANJANG dulu supaya teks pendek tidak merusak teks panjang
+        // yang mengandungnya (mis. "Untuk Kamu" vs "Untuk Kamu Dari ...").
+        const staticRepl = [];
+        for (const key in fieldsMeta) {
+          const meta = fieldsMeta[key];
+          const newVal = fieldValues[key];
+          if (newVal === undefined || newVal === null) continue;
+          if (!meta.literal && meta.value) staticRepl.push({ value: meta.value, meta, newVal });
+        }
+        staticRepl.sort((a, b) => b.value.length - a.value.length);
+        for (const r of staticRepl) {
+          if (!finalHtml.includes(r.value)) continue;
+          // Field htmlText boleh berisi format HTML sederhana seperti <br>;
+          // field lain di-escape agar aman dari XSS.
+          const safeNew = r.meta.htmlText ? String(r.newVal) : escapeHtml(r.newVal);
+          finalHtml = finalHtml.split(r.value).join(safeNew);
+        }
+      }
+      if (fieldValues) {
+        for (const key in fieldValues) {
+          const safeValue = escapeHtml(fieldValues[key]);
+          const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
+          finalHtml = finalHtml.replace(regex, safeValue);
+        }
+      }
+      document.getElementById('platformNav').style.display = 'none';
+      document.querySelectorAll('.platform-view').forEach(v => v.classList.remove('active'));
+
+      const sandbox = document.getElementById('renderedHtmlSandbox');
+      sandbox.innerHTML = `<iframe id="sandboxFrame" style="width:100%; height:100vh; border:none; display:block;"></iframe>`;
+
+      document.getElementById('template-viewer-container').classList.add('active');
+      document.getElementById('returnToolbar').classList.add('show');
+
+      const iframe = document.getElementById('sandboxFrame');
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      doc.open(); doc.write(finalHtml); doc.close();
+    }
+
+    function handleKembali() {
+      // Mengosongkan sandbox menghancurkan iframe template -> musik/video
+      // di dalam template langsung berhenti (bukan hanya disembunyikan)
+      document.getElementById('renderedHtmlSandbox').innerHTML = '';
+      document.getElementById('template-viewer-container').classList.remove('active');
+      document.getElementById('returnToolbar').classList.remove('show');
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('data') || urlParams.get('open')) {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      if (currentUser) {
+        if (!window._dashboardInitialized) {
+          initDashboard().then(() => switchView('dashboard'));
+        } else {
+          switchView('dashboard');
+        }
+      } else {
+        switchView('landing');
+      }
+    }
+
+    // ---------------- PANEL OWNER: TEMPLATE ----------------
+    function handleFileHtmlUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const lowerName = (file.name || '').toLowerCase();
+      const statusEl = document.getElementById('uploadHtmlStatus');
+      if ((file.type && file.type.startsWith('image/')) || /\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(lowerName)) {
+        if (statusEl) {
+          statusEl.style.color = '#ff8080';
+          statusEl.textContent = '❌ Itu file gambar! Pilih file HTML kustom (.html).';
+        }
+        event.target.value = '';
+        return;
+      }
+      document.getElementById('adminNewTplTitle').value = file.name;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('adminNewTplRawCode').value = e.target.result;
+        autoDetectHtmlElements();
+        if (statusEl) {
+          statusEl.style.color = '#8de08d';
+          statusEl.textContent = '✅ File "' + file.name + '" berhasil dibaca & dipindai otomatis!';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    let detectedFieldsCache = {};
+
+    // ===== DETEKSI OTOMATIS TEKS YANG BISA DIEDIT DI CODING HTML =====
+    // Sistem memindai coding yang di-upload Owner dan mencari SEMUA teks
+    // berupa string JavaScript, contoh yang dikenali:
+    //   1. var fotoGift = "https://...gif"            -> variabel biasa
+    //   2. document.getElementById("judul").innerHTML = "Untuk Kamu"
+    //   3. element.textContent = 'teks' / .innerText = 'teks'
+    //   4. placeholder gaya template {{nama}}
+    // Hasil scan otomatis jadi KOLOM EDIT TERSENDIRI di editor user premium.
+    function jsUnescape(s) {
+      // mengubah isi string JS ("...\"...") jadi teks biasa untuk ditampilkan di kolom input
+      return s.replace(/\\n/g, '\n').replace(/\\'/g, "'").replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    }
+    function jsEscape(s) {
+      // mengubah teks kolom input jadi isi string JS yang aman (kutip tidak merusak coding)
+      return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, '\\n');
+    }
+
+    function autoDetectHtmlElements() {
+      const rawCode = document.getElementById('adminNewTplRawCode').value;
+      const inspector = document.getElementById('detectedFieldsInspector');
+      if (!rawCode.trim()) {
+        inspector.innerHTML = '<p style="color: #888;">Belum ada coding HTML.</p>';
+        return;
+      }
+
+      detectedFieldsCache = {};
+      const usedLiterals = new Set(); // hindari satu teks terdeteksi dua kali
+      let counter = 0;
+
+      const addField = (key, literal, label) => {
+        if (usedLiterals.has(literal)) return;
+        usedLiterals.add(literal);
+        // kalau nama variabel sudah dipakai, beri nomor belakang supaya unik
+        let finalKey = key.replace(/[^a-zA-Z0-9_]/g, '_');
+        while (detectedFieldsCache[finalKey]) finalKey = key + '_' + (++counter);
+        detectedFieldsCache[finalKey] = {
+          label,
+          value: jsUnescape(literal.slice(1, -1)), // isi teks aslinya
+          allow: true,
+          literal // bentuk asli di coding, dipakai untuk mengganti teks saat render
+        };
+      };
+
+      // 1) document.getElementById("id").innerHTML = "teks"  (dengan label nama elemennya)
+      const reInnerId = /getElementById\(\s*["']([^"']+)["']\s*\)\s*\.(?:innerHTML|innerText|textContent)\s*=\s*(["'])((?:[^"'\\]|\\.)*?)\2/g;
+      let m;
+      while ((m = reInnerId.exec(rawCode)) !== null) {
+        addField(m[1], m[2] + m[3] + m[2], `Teks elemen "${m[1]}"`);
+      }
+
+      // 2) .innerHTML / .innerText / .textContent = "teks" (elemen lain, tanpa id jelas)
+      const reInner = /\.(?:innerHTML|innerText|textContent)\s*=\s*(["'])((?:[^"'\\]|\\.)*?)\1/g;
+      while ((m = reInner.exec(rawCode)) !== null) {
+        addField('teksInnerHTML', m[1] + m[2] + m[1], `Teks di dalam coding (#${counter + 1})`);
+      }
+
+      // 3) var / let / const NAMA = "teks"  (semua variabel string, termasuk URL gambar/gif)
+      const reVar = /\b(?:var|let|const)\s+([A-Za-z_$][\w$]*)\s*=\s*(["'])((?:[^"'\\]|\\.)*?)\2/g;
+      while ((m = reVar.exec(rawCode)) !== null) {
+        addField(m[1], m[2] + m[3] + m[2], `Variabel: ${m[1]}`);
+      }
+
+      // 4) placeholder gaya template {{nama}}
+      const reTpl = /\{\{([a-zA-Z0-9_]+)\}\}/g;
+      const tplKeys = new Set();
+      while ((m = reTpl.exec(rawCode)) !== null) tplKeys.add(m[1]);
+      tplKeys.forEach(k => {
+        if (detectedFieldsCache[k]) return;
+        detectedFieldsCache[k] = { label: `Variabel [${k}]`, value: 'Contoh Teks / URL', allow: true };
+      });
+
+      // 5) TEKS STATIS DI HTML (logo, judul, kalimat, label tombol, dll)
+      // Kode diparse seperti browser (DOMParser), lalu SEMUA teks yang tampil
+      // di halaman dikumpulkan sebagai field yang bisa diedit user.
+      // Ganti berdasarkan teks aslinya di kode (bukan selector), jadi aman
+      // untuk coding HTML apa pun bentuknya.
+      try {
+        const parsed = new DOMParser().parseFromString(rawCode, 'text/html');
+        // buang isi script & style supaya tidak dobel dengan deteksi JS di atas
+        parsed.querySelectorAll('script, style, noscript').forEach(el => el.remove());
+        const walker = parsed.createTreeWalker(parsed.body, NodeFilter.SHOW_TEXT);
+        const seenText = new Set();
+        let node;
+        let staticCount = 0;
+        while ((node = walker.nextNode())) {
+          const rawText = node.textContent;
+          const cleanText = rawText.replace(/\s+/g, ' ').trim();
+          if (cleanText.length < 2) continue;            // abaikan spasi/karakter tunggal
+          if (seenText.has(cleanText)) continue;         // teks sama cukup sekali
+          seenText.add(cleanText);
+          if (Object.keys(detectedFieldsCache).length >= 60) break; // batas aman
+          let key = 'teksHalaman_' + (++staticCount);
+          detectedFieldsCache[key] = {
+            label: `Teks Halaman: ${cleanText.length > 30 ? cleanText.slice(0, 30) + '\u2026' : cleanText}`,
+            value: rawText.trim(), // teks ASLI persis di kode, agar bisa diganti saat render
+            allow: true,
+            htmlText: true // boleh berisi format HTML sederhana seperti <br>
+          };
+        }
+      } catch (e) { /* parse gagal - lanjut dengan hasil deteksi JS saja */ }
+
+      // Tampilkan hasil scan + centang izin edit
+      const keys = Object.keys(detectedFieldsCache);
+      if (!keys.length) {
+        inspector.innerHTML = '<p style="color: #888;">Tidak ada teks yang bisa dideteksi. Pastikan coding memakai tanda kutip "..." untuk teks.</p>';
+        return;
+      }
+      let htmlSnippet = '';
+      keys.forEach(k => {
+        const f = detectedFieldsCache[k];
+        const preview = f.value.length > 60 ? f.value.slice(0, 60) + '…' : f.value;
+        htmlSnippet += `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#1a1528; padding:8px 12px; border-radius:6px;">
+            <span style="min-width:0;"><b>${escapeHtml(k)}</b><br><span style="color:#888;">${escapeHtml(preview)}</span></span>
+            <label style="white-space:nowrap;"><input type="checkbox" checked onchange="toggleFieldAllow('${k}', this.checked)"> Boleh Diedit User</label>
+          </div>`;
+      });
+      inspector.innerHTML = `<p style="color:var(--gold-light);">🔍 Terdeteksi <b>${keys.length}</b> teks yang bisa diedit user:</p>` + htmlSnippet;
+    }
+
+    function toggleFieldAllow(key, isChecked) {
+      if (detectedFieldsCache[key]) detectedFieldsCache[key].allow = isChecked;
+    }
+
+    async function adminPublishToPublic() {
+      const indexId = document.getElementById('editPublicTplIndexId').value;
+      const title = document.getElementById('adminNewTplTitle').value;
+      const thumbnail = document.getElementById('adminNewTplImg').value;
+      const desc = document.getElementById('adminNewTplDesc').value;
+      const rawCode = document.getElementById('adminNewTplRawCode').value;
+      if (!title || !rawCode) return alert('Judul dan Coding HTML wajib diisi!');
+      if (Object.keys(detectedFieldsCache).length === 0) autoDetectHtmlElements();
+
+      const payload = { title, thumbnail, desc, rawCode, customizableFields: detectedFieldsCache };
+      try {
+        if (indexId === '') {
+          await api('/api/templates', { method: 'POST', body: JSON.stringify(payload) });
+          alert('Template berhasil diterbitkan ke publik!');
+        } else {
+          await api('/api/templates/' + indexId, { method: 'PUT', body: JSON.stringify(payload) });
+          alert('Template publik berhasil diperbarui!');
+        }
+        resetAdminForm();
+        await renderPublicTemplates();
+      } catch (e) { alert(e.message); }
+    }
+
+    function editPublicTemplate(index) {
+      const tpl = publicTemplatesCache[index];
+      document.getElementById('editPublicTplIndexId').value = index;
+      document.getElementById('adminNewTplTitle').value = tpl.title;
+      document.getElementById('adminNewTplImg').value = tpl.thumbnail;
+      document.getElementById('adminNewTplDesc').value = tpl.desc;
+      document.getElementById('adminNewTplRawCode').value = tpl.rawCode;
+      detectedFieldsCache = tpl.customizableFields || {};
+      autoDetectHtmlElements();
+      document.getElementById('btnSavePublicTpl').innerText = 'Simpan Perubahan Template Publik 💾';
+      document.getElementById('btnCancelEditPublic').style.display = 'inline-block';
+      window.scrollTo(0, 0);
+    }
+
+    async function deletePublicTemplate(index) {
+      if (!confirm('Yakin ingin menghapus template publik ini?')) return;
+      try {
+        await api('/api/templates/' + index, { method: 'DELETE' });
+        await renderPublicTemplates();
+      } catch (e) { alert(e.message); }
+    }
+
+    function resetAdminForm() {
+      document.getElementById('editPublicTplIndexId').value = '';
+      document.getElementById('adminNewTplTitle').value = '';
+      document.getElementById('adminNewTplImg').value = '';
+      document.getElementById('adminNewTplDesc').value = '';
+      document.getElementById('adminNewTplRawCode').value = '';
+      document.getElementById('uploadHtmlFile').value = '';
+      const upStatus = document.getElementById('uploadHtmlStatus');
+      if (upStatus) upStatus.textContent = '';
+      document.getElementById('detectedFieldsInspector').innerHTML = '<p style="color: #888;">Belum ada coding HTML.</p>';
+      document.getElementById('btnSavePublicTpl').innerText = '🚀 Terbitkan ke Template Publik';
+      document.getElementById('btnCancelEditPublic').style.display = 'none';
+      detectedFieldsCache = {};
+    }
+
+    // ---------------- PEMBAYARAN DANA (NYATA, VERIFIKASI MANUAL OLEH OWNER) ----------------
+    function openDanaModal() {
+      document.getElementById('danaStepStart').style.display = 'block';
+      document.getElementById('danaStepPay').style.display = 'none';
+      setMsg('danaMsg', '', false);
+      document.getElementById('danaModal').style.display = 'flex';
+    }
+    function closeDanaModal() { stopPaymentStatusPolling(); document.getElementById('danaModal').style.display = 'none'; }
+
+    async function createPaymentRequest() {
+      try {
+        const res = await api('/api/payment/request', { method: 'POST' });
+        currentPaymentId = res.paymentId;
+        // Nomor DANA tidak lagi dikirim ke user (dirahasiakan). Tampilkan pesan rahasia.
+        document.getElementById('danaNumberDisplay').textContent = res.danaNumber;
+        document.getElementById('danaMaskedNumber').style.display = 'block';
+        document.getElementById('danaAmountDisplay').textContent = 'Rp ' + Number(res.amount).toLocaleString('id-ID');
+        document.getElementById('danaOwnerDisplay').textContent = 'Atas Nama: ' + res.danaOwnerName;
+        document.getElementById('danaInstruksiDisplay').textContent = res.instruksi;
+        document.getElementById('danaDeepLinkBtn').href = res.danaDeepLink;
+        document.getElementById('danaWaConfirmBtn').href = res.waConfirmLink || '#';
+        document.getElementById('danaStepStart').style.display = 'none';
+        document.getElementById('danaStepPay').style.display = 'block';
+        setMsg('danaMsg', '', false);
+        document.getElementById('danaPollStatus').textContent = '';
+      } catch (e) { alert(e.message); }
+    }
+
+    function copyDanaAmount() {
+      const amountText = document.getElementById('danaAmountDisplay').textContent.replace(/[^0-9]/g, '');
+      navigator.clipboard.writeText(amountText);
+      alert('Nominal ' + amountText + ' berhasil disalin. Tempel saat transfer di DANA.');
+    }
+
+    function handleDanaBtnClick() {
+      // Pastikan nominal sudah di-copy sebelum membuka aplikasi DANA
+      const amountText = document.getElementById('danaAmountDisplay').textContent.replace(/[^0-9]/g, '');
+      try { navigator.clipboard.writeText(amountText); } catch (e) { }
+    }
+
+    let paymentPollTimer = null;
+    function startPaymentStatusPolling() {
+      stopPaymentStatusPolling();
+      paymentPollTimer = setInterval(async () => {
+        if (!currentPaymentId) return stopPaymentStatusPolling();
+        try {
+          const res = await api(`/api/payment/${currentPaymentId}/status`);
+          if (res.status === 'approved') {
+            stopPaymentStatusPolling();
+            alert('✅ Pembayaran terkonfirmasi! Fitur PREMIUM kamu sudah AKTIF selama 60 hari.');
+            const me = await api('/api/auth/me');
+            currentUser = me.user;
+            closeDanaModal();
+            await initDashboard();
+          } else if (res.status === 'rejected') {
+            stopPaymentStatusPolling();
+            setMsg('danaMsg', 'Pembayaran ditolak Admin. Silakan hubungi Admin.', true);
+          } else {
+            document.getElementById('danaPollStatus').textContent = '⏳ Menunggu konfirmasi Admin — Premium akan aktif OTOMATIS setelah disetujui...';
+          }
+        } catch (e) { /* diamkan, coba lagi nanti */ }
+      }, 5000);
+    }
+    function stopPaymentStatusPolling() {
+      if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
+    }
+
+    async function uploadPaymentProof() {
+      const fileInput = document.getElementById('proofFileInput');
+      if (!fileInput.files[0]) return setMsg('danaMsg', 'Pilih file bukti transfer terlebih dahulu.', true);
+      const formData = new FormData();
+      formData.append('proof', fileInput.files[0]);
+      try {
+        const resp = await fetch(`/api/payment/${currentPaymentId}/proof`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + authToken },
+          body: formData
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error);
+        setMsg('danaMsg', data.message, false);
+        startPaymentStatusPolling();
+      } catch (e) { setMsg('danaMsg', e.message, true); }
+    }
+
+    // ---------------- ADMIN: DAFTAR AKUN TERDAFTAR ----------------
+    async function loadOwnerUsers() {
+      const container = document.getElementById('ownerUsersList');
+      try {
+        const res = await api('/api/auth/list');
+        if (!res.users.length) {
+          container.innerHTML = '<p style="color:#888; font-size:13px;">Belum ada akun yang mendaftar.</p>';
+          return;
+        }
+        let html = `
+          <div style="display:flex; gap:8px; align-items:flex-end; margin-bottom:12px; flex-wrap:wrap;">
+            <div class="form-group" style="margin:0; width:120px;">
+              <label style="font-size:11px;">Durasi beri premium (hari)</label>
+              <input type="number" id="ownerGrantDays" value="60" min="1" max="3650" style="padding:6px;">
+            </div>
+          </div>`;
+        res.users.forEach((u, i) => {
+          const status = u.isPremium
+            ? '<span class="badge-premium">PREMIUM</span>'
+            : '<span class="badge-free">FREE</span>';
+          html += `
+            <div class="admin-row">
+              <div style="min-width:180px;">
+                <div style="font-size:13px; color:#fff; font-weight:600;">${i + 1}. ${escapeHtml(u.name)}</div>
+                <div style="font-size:11px; color:#a09cb0;">${escapeHtml(u.contact)}</div>
+              </div>
+              <div style="font-size:11px; color:var(--gold); min-width:150px;">
+                Dibuat: ${formatDateTs(u.createdAt)}<br>Kustomisasi: ${u.jumlahKustomisasi}
+              </div>
+              <div>${status}</div>
+              <div>
+                ${u.isPremium
+                  ? `<button class="btn btn-danger" style="font-size:11px; padding:5px 10px;" onclick="togglePremiumAccount('${escapeHtml(u.contact)}', 'revoke')">❌ Cabut Premium</button>`
+                  : `<button class="btn btn-primary" style="font-size:11px; padding:5px 10px;" onclick="togglePremiumAccount('${escapeHtml(u.contact)}', 'grant')">⭐ Beri Premium</button>`
+                }
+                <button class="btn btn-outline" style="font-size:11px; padding:5px 10px;" onclick="loadOwnerUsers()">🔄</button>
+                <button class="btn btn-danger" style="font-size:11px; padding:5px 10px;" onclick="deleteUserAccount('${escapeHtml(u.contact)}', '${escapeHtml(u.name)}')">Hapus Akun</button>
+              </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+      } catch (e) { container.innerHTML = `<p style="color:#ff8080; font-size:13px;">${e.message}</p>`; }
+    }
+
+    // ---------------- OWNER: BERI / CABUT PREMIUM MANUAL ----------------
+    async function togglePremiumAccount(contact, action) {
+      const label = action === 'grant' ? 'MENGAKTIFKAN premium' : 'MENCABUT premium (kembali FREE)';
+      if (!confirm(`Yakin ingin ${label} akun ${contact}?`)) return;
+      try {
+        const days = Number((document.getElementById('ownerGrantDays') || {}).value) || undefined;
+        const res = await api('/api/auth/list/' + encodeURIComponent(contact) + '/premium', {
+          method: 'POST',
+          body: JSON.stringify({ action, days })
+        });
+        alert(res.message);
+        await loadOwnerUsers();
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------------- OWNER: HAPUS AKUN USER ----------------
+    // Meminta server menghapus akun user (hanya Owner yang diizinkan server).
+    async function deleteUserAccount(contact, name) {
+      if (!confirm(`Yakin ingin MENGHAPUS AKUN "${name}" (${contact})?\n\nTindakan ini permanen dan tidak bisa dibatalkan!`)) return;
+      try {
+        const res = await api('/api/auth/list/' + encodeURIComponent(contact), { method: 'DELETE' });
+        alert(res.message);
+        await loadOwnerUsers();
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------------- ADMIN: KONFIRMASI PEMBAYARAN ----------------
+    async function loadAdminPendingPayments() {
+      const container = document.getElementById('adminPendingList');
+      try {
+        const res = await api('/api/payment/admin/pending');
+        if (!res.list.length) {
+          container.innerHTML = '<p style="color:#888; font-size:13px;">Tidak ada permintaan pembayaran yang menunggu.</p>';
+          return;
+        }
+        let html = '';
+        res.list.forEach(p => {
+          html += `
+            <div class="admin-row">
+              ${p.proofFile ? `<img class="proof-thumb" src="/uploads/payment-proof/${p.proofFile}" alt="bukti">` : '<span style="font-size:11px;color:#888;">Belum ada bukti</span>'}
+              <div style="flex:1; min-width:150px;">
+                <div style="font-size:13px;">${escapeHtml(p.contact)}</div>
+                <div style="font-size:11px; color:var(--gold);">Kode: FeelDream-${escapeHtml(p.id)} • Rp ${escapeHtml(p.amount)}</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-primary" style="font-size:11px; padding:6px;" onclick="approvePayment('${p.id}')">Setujui</button>
+                <button class="btn btn-danger" style="font-size:11px; padding:6px;" onclick="rejectPayment('${p.id}')">Tolak</button>
+              </div>
+            </div>`;
+        });
+        container.innerHTML = html;
+      } catch (e) { container.innerHTML = `<p style="color:#ff8080; font-size:13px;">${e.message}</p>`; }
+    }
+
+    async function approvePayment(id) {
+      try {
+        const res = await api(`/api/payment/admin/${id}/approve`, { method: 'POST' });
+        alert(res.message);
+        await loadAdminPendingPayments();
+      } catch (e) { alert(e.message); }
+    }
+
+    async function rejectPayment(id) {
+      try {
+        await api(`/api/payment/admin/${id}/reject`, { method: 'POST' });
+        await loadAdminPendingPayments();
+      } catch (e) { alert(e.message); }
+    }
+
+    // ---------------- OWNER: PILIH TEKS MANUAL (KLIK DI PREVIEW) ----------------
+    // Kalau deteksi otomatis melewatkan sesuatu, Owner buka mode ini:
+    // preview template ditampilkan, lalu Owner cukup KLIK teks/bagian
+    // mana pun (logo, judul, kalimat, tombol, dsb). Bagian yang diklik
+    // otomatis ditambahkan sebagai kolom edit untuk user.
+    let manualPickCount = 0;
+
+    function openManualPicker() {
+      const rawCode = document.getElementById('adminNewTplRawCode').value;
+      if (!rawCode.trim()) return alert('Isi / upload coding HTML dulu sebelum memilih manual!');
+      if (Object.keys(detectedFieldsCache).length === 0) autoDetectHtmlElements();
+
+      manualPickCount = 0;
+      document.getElementById('manualPickCount').textContent = '0';
+      document.getElementById('manualPickOverlay').style.display = 'flex';
+
+      const frame = document.getElementById('manualPickFrame');
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      doc.open(); doc.write(rawCode); doc.close();
+
+      // Pasang penyadap klik di dalam preview (satu klik = satu pilihan)
+      const attach = () => {
+        try {
+          const d = frame.contentDocument;
+          d.addEventListener('click', handleManualPickClick, true); // capture: cegah link/animasi jalan
+          d.addEventListener('pointerdown', e => e.preventDefault(), true);
+        } catch (e) { /* coba lagi pada onload */ }
+      };
+      frame.onload = attach;
+      setTimeout(attach, 400); // jaga-jaga onload sudah terlewat
+    }
+
+    function handleManualPickClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const doc = document.getElementById('manualPickFrame').contentDocument;
+
+      // Ambil teks PERSIS di titik klik (bukan semua isi elemen induk)
+      let textNode = null;
+      try {
+        const range = doc.caretRangeFromPoint
+          ? doc.caretRangeFromPoint(e.clientX, e.clientY)
+          : null;
+        if (range && range.startContainer.nodeType === 3) textNode = range.startContainer;
+      } catch (err) { }
+
+      // Fallback: cari text node langsung di elemen yang diklik
+      let picked;
+      if (textNode && textNode.textContent.trim()) {
+        picked = textNode;
+      } else {
+        const el = e.target;
+        const direct = Array.from(el.childNodes).find(n => n.nodeType === 3 && n.textContent.trim());
+        if (direct) picked = direct;
+        else if (el.textContent && el.textContent.trim()) {
+          // elemen tanpa text node langsung (mis. <div><span>teks</span></div>)
+          picked = el;
+        } else return;
+      }
+
+      const rawText = picked.textContent;
+      const cleanText = rawText.replace(/\s+/g, ' ').trim();
+      if (cleanText.length < 1) return;
+
+      // Sudah pernah dipilih? tidak usah dobel
+      if (Object.values(detectedFieldsCache).some(f => f.value === rawText.trim() || f.value === cleanText)) {
+        highlightPicked(e.target, doc, '#d9534f');
+        return;
+      }
+
+      let key = 'manual_' + Date.now().toString(36);
+      detectedFieldsCache[key] = {
+        label: `Manual: ${cleanText.length > 30 ? cleanText.slice(0, 30) + '\u2026' : cleanText}`,
+        value: rawText.trim(), // teks asli persis di kode, dipakai untuk penggantian
+        allow: true,
+        htmlText: true
+      };
+      manualPickCount++;
+      document.getElementById('manualPickCount').textContent = manualPickCount;
+      highlightPicked(e.target, doc, '#25d366');
+      renderDetectedFieldsList(); // refresh daftar di panel owner (di belakang)
+    }
+
+    function highlightPicked(el, doc, color) {
+      try {
+        el.style.outline = '3px solid ' + color;
+        setTimeout(() => { try { el.style.outline = ''; } catch (e) { } }, 900);
+      } catch (e) { }
+    }
+
+    // Render ulang daftar field terdeteksi di panel owner (dipakai setelah pilih manual)
+    function renderDetectedFieldsList() {
+      const inspector = document.getElementById('detectedFieldsInspector');
+      const keys = Object.keys(detectedFieldsCache);
+      if (!keys.length) return;
+      let htmlSnippet = '';
+      keys.forEach(k => {
+        const f = detectedFieldsCache[k];
+        const preview = f.value.length > 60 ? f.value.slice(0, 60) + '\u2026' : f.value;
+        htmlSnippet += `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#1a1528; padding:8px 12px; border-radius:6px;">
+            <span style="min-width:0;"><b>${escapeHtml(k)}</b><br><span style="color:#888;">${escapeHtml(preview)}</span></span>
+            <label style="white-space:nowrap;"><input type="checkbox" ${f.allow ? 'checked' : ''} onchange="toggleFieldAllow('${k}', this.checked)"> Boleh Diedit User</label>
+          </div>`;
+      });
+      inspector.innerHTML = `<p style="color:var(--gold-light);">\ud83d\udd0d Total <b>${keys.length}</b> teks yang bisa diedit user:</p>` + htmlSnippet;
+    }
+
+    function closeManualPicker() {
+      document.getElementById('manualPickOverlay').style.display = 'none';
+      const frame = document.getElementById('manualPickFrame');
+      try { frame.contentDocument.open(); frame.contentDocument.write(''); frame.contentDocument.close(); } catch (e) { }
+      renderDetectedFieldsList();
+      alert('Pilihan manual tersimpan! Klik "Terbitkan ke Template Publik" untuk menerapkan.');
+    }
+  </script>
+</body>
+
+</html>

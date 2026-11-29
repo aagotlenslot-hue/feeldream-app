@@ -1,0 +1,6 @@
+node_modules
+.env
+npm-debug.log
+uploads/payment-proof/*
+!uploads/payment-proof/.gitkeep
+data/db.json
